@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tarifs et offres Aegis (coffre-fort Zero-Knowledge) et Artémis Security (pentest & audits offensifs).">
+  <title>Tarifs &amp; Offres · Aegis · par Artémis Security</title>
+  <link rel="stylesheet" href="./assets/css/aegis.css">
+</head>
+<body>
+  <!-- En-tête & Héros Tarifs avec grille subtile -->
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand-lockup brand-link" href="./index.html">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldPricing" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+              <linearGradient id="aegisGoldPricingHL" x1="32" y1="6" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#92400E" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldPricing)" />
+            <path d="M32 8.5L52.5 16.5V33C52.5 47 43.5 57.4 32 63C20.5 57.4 11.5 47 11.5 33V16.5L32 8.5Z" fill="#FFFFFF" />
+            <path d="M32 12L49 18.8V33C49 44.8 41.4 53.7 32 58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldPricing)" />
+            <path d="M32 12V58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldPricingHL)" />
+            <circle cx="32" cy="31" r="5" fill="#FFFFFF" />
+            <path d="M29.6 34.5H34.4L35.6 44H28.4L29.6 34.5Z" fill="#FFFFFF" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-wordmark">Aegis</span>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Tarification transparente · Sécurité défensive &amp; audits offensifs</p>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <nav class="site-nav" aria-label="Navigation principale">
+            <a class="nav-link" href="./index.html">Accueil</a>
+            <a class="nav-link" href="./index.html#telecharger">Télécharger</a>
+            <a class="nav-link" href="./about.html">À propos</a>
+            <a class="nav-link is-active" href="./pricing.html">Tarifs</a>
+          </nav>
+          <a class="btn btn-primary btn-sm" href="./vault.html">Ouvrir mon coffre</a>
+        </div>
+      </div>
+
+      <div class="page-hero-lead">
+        <span class="hero-kicker">Tarifs &amp; Licences</span>
+        <h1 class="hero-headline">
+          Des offres claires pour verrouiller vos secrets avec <span class="hero-headline-gold">Aegis</span>
+        </h1>
+        <p class="hero-description">
+          Toutes nos formules reposent sur la même architecture Zero-Knowledge (<code>AES-256-GCM</code> &amp;
+          <code>PBKDF2-SHA256</code>). Commencez gratuitement en local ou équipez vos collaborateurs avec un déploiement managé ou souverain.
+        </p>
+
+        <div class="billing-switch-wrap">
+          <div class="billing-switch" role="group" aria-label="Périodicité de facturation">
+            <button id="btn-bill-monthly" type="button" class="billing-btn is-active" data-billing="monthly">
+              Facturation mensuelle
+            </button>
+            <button id="btn-bill-annual" type="button" class="billing-btn" data-billing="annual">
+              Facturation annuelle
+            </button>
+          </div>
+          <span class="savings-pill">-20 % sur l’abonnement annuel</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <!-- SECTION 1 : OFFRES COFFRE-FORT AEGIS -->
+    <section id="offres-aegis" class="section-block" aria-labelledby="titre-offres-aegis">
+      <div class="section-heading">
+        <h2 id="titre-offres-aegis">Offres Coffre-fort Aegis</h2>
+        <p>Sécurité défensive, gestion des secrets et extension navigateur pour particuliers, équipes techniques et entreprises.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Formule 1 : Essentiel -->
+        <article class="pricing-card">
+          <div>
+            <div class="pricing-head">
+              <h3 class="pricing-name">Aegis Essentiel</h3>
+              <span class="badge">Local</span>
+            </div>
+            <div class="pricing-price-row">
+              <span class="pricing-amount" data-price-monthly="0 €" data-price-annual="0 €">0 €</span>
+              <span class="pricing-period">/ mois · gratuit à vie</span>
+            </div>
+            <p class="pricing-note">Idéal pour un usage individuel ou une évaluation sur poste local WAMP.</p>
+            <div class="pricing-divider"></div>
+            <ul class="feature-list">
+              <li><span class="feature-check">✓</span><span>Secrets illimités chiffrés en AES-256-GCM dans le navigateur</span></li>
+              <li><span class="feature-check">✓</span><span>Extension navigateur Manifest V3 avec remplissage sur clic</span></li>
+              <li><span class="feature-check">✓</span><span>Générateur CSPRNG &amp; audit d’hygiène local</span></li>
+              <li><span class="feature-check">✓</span><span>Export / import portable <code>.aegis.json</code></span></li>
+              <li><span class="feature-check">✓</span><span>Suite de vérification cryptographique intégrée</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary btn-full" href="./vault.html">Utiliser gratuitement</a>
+        </article>
+
+        <!-- Formule 2 : Équipe (Recommandé) -->
+        <article class="pricing-card is-featured">
+          <div>
+            <div class="pricing-head">
+              <h3 class="pricing-name">Aegis Équipe</h3>
+              <span class="pricing-badge-gold">Recommandé</span>
+            </div>
+            <div class="pricing-price-row">
+              <span class="pricing-amount" data-price-monthly="5 €" data-price-annual="4 €">5 €</span>
+              <span class="pricing-period">/ utilisateur / mois HT</span>
+            </div>
+            <p class="pricing-note" data-note-monthly="Sans engagement · min. 5 sièges (25 €/mois)." data-note-annual="Facturation annuelle : 19 €/mois jusqu’à 5 sièges, puis 4 €/u (-20 %).">
+              Sans engagement · min. 5 sièges (25 €/mois).
+            </p>
+            <div class="pricing-divider"></div>
+            <ul class="feature-list">
+              <li><span class="feature-check">✓</span><span>Tout le périmètre <strong>Aegis Essentiel</strong></span></li>
+              <li><span class="feature-check">✓</span><span>Synchronisation chiffrée multi-postes (MySQL Zero-Knowledge)</span></li>
+              <li><span class="feature-check">✓</span><span>Coffres partagés par équipes et rôles (user, auditor, admin)</span></li>
+              <li><span class="feature-check">✓</span><span>Journal d’audit défensif complet (<code>audit_logs</code>)</span></li>
+              <li><span class="feature-check">✓</span><span>Alertes de rotation et support prioritaire</span></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" data-select-plan="Aegis Équipe">
+            Choisir Aegis Équipe
+          </button>
+        </article>
+
+        <!-- Formule 3 : Souverain -->
+        <article class="pricing-card">
+          <div>
+            <div class="pricing-head">
+              <h3 class="pricing-name">Aegis Souverain</h3>
+              <span class="badge">Entreprise</span>
+            </div>
+            <div class="pricing-price-row">
+              <span class="pricing-amount" data-price-monthly="189 €" data-price-annual="149 €">189 €</span>
+              <span class="pricing-period">/ mois HT · jusqu’à 25 sièges</span>
+            </div>
+            <p class="pricing-note" data-note-monthly="Déploiement On-Premise standardisé · au-delà sur devis." data-note-annual="Engagement annuel (-20 %) · setup & options SSO sur devis.">
+              Déploiement On-Premise standardisé · au-delà sur devis.
+            </p>
+            <div class="pricing-divider"></div>
+            <ul class="feature-list">
+              <li><span class="feature-check">✓</span><span>Tout le périmètre <strong>Aegis Équipe</strong></span></li>
+              <li><span class="feature-check">✓</span><span>Hébergement 100 % sur votre infrastructure (On-Premise / SecNumCloud)</span></li>
+              <li><span class="feature-check">✓</span><span>Connecteurs SSO SAML 2.0 / OIDC &amp; export SIEM (option)</span></li>
+              <li><span class="feature-check">✓</span><span>Politiques cryptographiques personnalisées &amp; sauvegardes automatisées</span></li>
+              <li><span class="feature-check">✓</span><span>Accompagnement déploiement &amp; SLA contractuel en option</span></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-secondary btn-full" data-select-plan="Aegis Souverain (Entreprise)">
+            Demander un devis Souverain
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : TABLEAU COMPARATIF -->
+    <section id="comparatif" class="section-block" aria-labelledby="titre-comparatif">
+      <div class="section-heading">
+        <h2 id="titre-comparatif">Comparatif détaillé des offres Aegis</h2>
+        <p>Toutes les licences garantissent le même socle cryptographique Zero-Knowledge vérifiable côté client.</p>
+      </div>
+
+      <div class="comparison-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Fonctionnalité</th>
+              <th>Essentiel (0 €)</th>
+              <th>Équipe (dès 4 €/u)</th>
+              <th>Souverain (dès 149 €)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chiffrement AES-256-GCM + PBKDF2-SHA256 (310k)</td>
+              <td>Inclus</td>
+              <td>Inclus</td>
+              <td>Inclus (paramétrable)</td>
+            </tr>
+            <tr>
+              <td>Extension navigateur Manifest V3 (autofill sur clic)</td>
+              <td>Inclus</td>
+              <td>Inclus</td>
+              <td>Inclus</td>
+            </tr>
+            <tr>
+              <td>Export / Import chiffré <code>.aegis.json</code></td>
+              <td>Inclus</td>
+              <td>Inclus</td>
+              <td>Inclus</td>
+            </tr>
+            <tr>
+              <td>Synchronisation serveur Zero-Knowledge (MySQL)</td>
+              <td>—</td>
+              <td>Inclus</td>
+              <td>Inclus (dédié / On-Premise)</td>
+            </tr>
+            <tr>
+              <td>Partage sécurisé par rôles &amp; équipes</td>
+              <td>—</td>
+              <td>Inclus</td>
+              <td>Inclus + groupes SSO</td>
+            </tr>
+            <tr>
+              <td>Journal d’audit défensif (<code>audit_logs</code>)</td>
+              <td>Local</td>
+              <td>12 mois</td>
+              <td>Illimité + export SIEM</td>
+            </tr>
+            <tr>
+              <td>Support &amp; accompagnement Artémis Security</td>
+              <td>Documentation</td>
+              <td>Prioritaire (J+1)</td>
+              <td>Dédié + SLA 99,9 %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4 : DEMANDE DE DEVIS / CONTACT -->
+    <section id="demande-devis" class="section-block" aria-labelledby="titre-devis">
+      <div class="two-col-grid">
+        <div class="card card-accent">
+          <div class="card-header">
+            <div>
+              <h2 id="titre-devis" class="card-title">Demander un devis ou un échange technique</h2>
+              <p class="card-subtitle">Préparez votre demande de cadrage avec l’équipe Artémis Security.</p>
+            </div>
+          </div>
+
+          <div id="quote-feedback" class="alert alert-success hidden" role="status"></div>
+          <div id="quote-error" class="alert alert-error hidden" role="alert"></div>
+
+          <form id="form-quote" novalidate>
+            <!-- Champ pot-de-miel anti-robots -->
+            <input id="quote-website" name="website" type="text" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+
+            <div class="form-group">
+              <label class="form-label" for="quote-plan">Offre souhaitée</label>
+              <select id="quote-plan" class="select">
+                <option value="Aegis Équipe">Aegis Équipe (dès 4 €/u/mois)</option>
+                <option value="Aegis Souverain (Entreprise)">Aegis Souverain (On-Premise · dès 149 €/mois)</option>
+                <option value="Aegis Souverain — Sur-mesure (SSO / SLA)">Aegis Souverain — Sur-mesure (SSO / SLA)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="quote-name">Nom / Organisation *</label>
+                <input id="quote-name" class="input" type="text" placeholder="Ex. Claire Martin · Acme SAS" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="quote-email">E-mail professionnel *</label>
+                <input id="quote-email" class="input" type="email" placeholder="contact@entreprise.fr" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quote-seats">Taille d’équipe / périmètre estimé</label>
+              <input id="quote-seats" class="input" type="text" placeholder="Ex. 20 utilisateurs, déploiement On-Premise ou 2 APIs à auditer">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quote-notes">Précisions complémentaires</label>
+              <textarea id="quote-notes" class="textarea" placeholder="Contraintes d'hébergement, échéance souhaitée, questions techniques…"></textarea>
+            </div>
+
+            <button id="btn-quote-submit" type="submit" class="btn btn-primary btn-full">Envoyer ma demande de devis</button>
+          </form>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Questions fréquentes</h2>
+              <p class="card-subtitle">Transparence tarifaire et garanties techniques.</p>
+            </div>
+          </div>
+
+          <ul class="audit-list">
+            <li class="audit-item audit-item-col">
+              <strong>Artémis Security peut-elle lire nos secrets ?</strong>
+              <span class="form-hint">Non. Le chiffrement AES-256-GCM s’effectue exclusivement sur vos postes. Même sur une offre synchronisée, le serveur ne reçoit que des enveloppes chiffrées opaques.</span>
+            </li>
+            <li class="audit-item audit-item-col">
+              <strong>Pouvons-nous commencer gratuitement puis migrer ?</strong>
+              <span class="form-hint">Oui. Exportez simplement votre enveloppe chiffrée <code>.aegis.json</code> depuis Aegis Essentiel pour l’importer dans Aegis Équipe ou Souverain sans perte.</span>
+            </li>
+            <li class="audit-item audit-item-col">
+              <strong>L’extension navigateur est-elle incluse ?</strong>
+              <span class="form-hint">Oui, dans toutes les formules (y compris Essentiel 0 €). Elle partage le même format cryptographique que l’application web.</span>
+            </li>
+            <li class="audit-item audit-item-col">
+              <strong>Besoin de mieux connaître notre équipe ?</strong>
+              <span class="form-hint"><a href="./about.html">Consulter la page « Qui sommes-nous ? »</a> pour découvrir l’approche Artémis Security &amp; Aegis.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="aegis-footer">
+    <div class="footer-inner">
+      <span><strong>Aegis</strong> · Branche sécurité défensive &amp; secrets de <strong>Artémis Security</strong></span>
+      <div class="footer-links">
+        <a href="./index.html">Accueil</a>
+        <a href="./vault.html">Mon coffre</a>
+        <a href="./about.html">Qui sommes-nous ?</a>
+        <a href="./pricing.html">Tarifs &amp; Offres</a>
+        <a href="./privacy.html">Confidentialité &amp; Mentions légales</a>
+        <a href="../tests/crypto-check.html" target="_blank" rel="noopener">Tests crypto</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/pricing.js"></script>
+</body>
+</html>

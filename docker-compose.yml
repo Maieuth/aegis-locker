@@ -1,0 +1,66 @@
+# ============================================================================
+# Aegis · par Artémis Security — Déploiement Souverain 1-Clic (Docker Compose)
+# 1. Copiez .env.docker.example vers .env.docker et définissez vos mots de passe
+# 2. Lancez : docker compose --env-file .env.docker up -d --build
+# ============================================================================
+
+services:
+  aegis-db:
+    image: mariadb:11.4
+    container_name: aegis-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${AEGIS_DB_ROOT_PASS:?Definir AEGIS_DB_ROOT_PASS}
+      MARIADB_DATABASE: aegis_locker
+      MARIADB_USER: aegis_app
+      MARIADB_PASSWORD: ${AEGIS_DB_PASS:?Definir AEGIS_DB_PASS}
+    volumes:
+      - aegis_db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aegis-app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: aegis-app
+    restart: unless-stopped
+    depends_on:
+      aegis-db:
+        condition: service_healthy
+    environment:
+      AEGIS_ENV: production
+      AEGIS_DB_HOST: aegis-db
+      AEGIS_DB_PORT: "3306"
+      AEGIS_DB_NAME: aegis_locker
+      AEGIS_DB_USER: aegis_app
+      AEGIS_DB_PASS: ${AEGIS_DB_PASS}
+      AEGIS_COOKIE_PATH: /api/
+    volumes:
+      - aegis_storage:/var/www/html/storage
+
+  aegis-proxy:
+    image: caddy:2-alpine
+    container_name: aegis-proxy
+    restart: unless-stopped
+    depends_on:
+      - aegis-app
+    environment:
+      AEGIS_DOMAIN: ${AEGIS_DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - aegis_caddy_data:/data
+      - aegis_caddy_config:/config
+
+volumes:
+  aegis_db_data:
+  aegis_storage:
+  aegis_caddy_data:
+  aegis_caddy_config:

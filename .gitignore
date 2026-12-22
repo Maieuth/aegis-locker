@@ -1,0 +1,35 @@
+# ============================================================================
+# Aegis · par Artémis Security — .gitignore
+# Empêche toute publication accidentelle de secrets, configs locales ou logs.
+# ============================================================================
+
+# Configuration locale active (ne versionner que config/config.example.php)
+config/config.php
+
+# Variables d'environnement & Docker (ne versionner que .env.docker.example)
+.env
+.env.*
+!.env.docker.example
+
+# Stockage runtime (devis, partages éphémères Aegis Drop, caches)
+storage/
+!storage/.gitkeep
+
+# Packages compilés (générés par scripts/package-extension.ps1)
+dist/
+
+# Logs & fichiers temporaires
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Systèmes d'exploitation
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE (hors .vscode/settings.json partagé)
+.idea/
+*.sublime-*

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis · par Artémis Security</title>
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body>
+  <header class="ext-header">
+    <div class="ext-header-inner">
+      <div class="ext-brand">
+        <svg class="ext-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="extGold" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="52%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#92400E" />
+            </linearGradient>
+          </defs>
+          <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#extGold)" />
+          <path d="M32 10L51 17.5V33C51 45.8 42.6 55.5 32 60.8C21.4 55.5 13 45.8 13 33V17.5L32 10Z" fill="#FFFFFF" />
+          <circle cx="32" cy="31" r="5.5" fill="url(#extGold)" />
+          <path d="M29.4 35H34.6L36 45H28L29.4 35Z" fill="url(#extGold)" />
+        </svg>
+        <div>
+          <div class="ext-brand-row">
+            <h1 class="ext-wordmark">Aegis</h1>
+            <span class="ext-parent">par Artémis</span>
+          </div>
+          <div id="active-site-label" class="ext-site-pill">Aucun onglet web actif</div>
+        </div>
+      </div>
+
+      <button id="btn-lock" type="button" class="btn btn-secondary btn-xs hidden">
+        Verrouiller
+      </button>
+    </div>
+  </header>
+
+  <main class="ext-main">
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- VUE 1 : INITIALISATION -->
+    <section id="view-init" class="card hidden" aria-labelledby="title-init">
+      <h2 id="title-init" class="section-title">Initialiser votre coffre</h2>
+      <p class="section-desc">Chiffrement local AES-256-GCM · PBKDF2-SHA256 (310 000 itérations).</p>
+
+      <div id="init-error" class="alert-error hidden" role="alert"></div>
+
+      <form id="form-init" novalidate>
+        <div class="field">
+          <label for="init-pw">Mot de passe maître</label>
+          <input id="init-pw" class="input input-mono" type="password" autocomplete="new-password" placeholder="Minimum 8 caractères" required>
+        </div>
+        <div class="field">
+          <label for="init-pw-confirm">Confirmation</label>
+          <input id="init-pw-confirm" class="input input-mono" type="password" autocomplete="new-password" placeholder="Confirmez le mot de passe" required>
+        </div>
+        <button id="btn-init" type="submit" class="btn btn-primary btn-full">
+          Créer et chiffrer le coffre
+        </button>
+      </form>
+
+      <div class="divider">ou importer depuis l’app web</div>
+      <button id="btn-import-init" type="button" class="btn btn-secondary btn-full btn-sm">
+        Importer un fichier .aegis.json
+      </button>
+    </section>
+
+    <!-- VUE 2 : DÉVERROUILLAGE -->
+    <section id="view-unlock" class="card hidden" aria-labelledby="title-unlock">
+      <h2 id="title-unlock" class="section-title">Déverrouiller le coffre</h2>
+      <p class="section-desc">Votre clé AES-256 est dérivée localement et effacée après inactivité.</p>
+
+      <div id="unlock-error" class="alert-error hidden" role="alert"></div>
+
+      <form id="form-unlock" novalidate>
+        <div class="field">
+          <label for="unlock-pw">Mot de passe maître</label>
+          <input id="unlock-pw" class="input input-mono" type="password" autocomplete="current-password" placeholder="Saisissez votre mot de passe maître" required>
+        </div>
+        <button id="btn-unlock" type="submit" class="btn btn-primary btn-full">
+          Déverrouiller
+        </button>
+      </form>
+
+      <div class="row-between mt-12">
+        <button id="btn-import-unlock" type="button" class="btn btn-secondary btn-xs">
+          Importer .aegis.json
+        </button>
+        <button id="btn-reset-unlock" type="button" class="btn btn-danger btn-xs">
+          Réinitialiser
+        </button>
+      </div>
+    </section>
+
+    <!-- VUE 3 : ESPACE DÉVERROUILLÉ -->
+    <section id="view-vault" class="hidden" aria-label="Coffre-fort déverrouillé">
+      <nav class="tabs" role="tablist" aria-label="Navigation extension">
+        <button id="ext-tab-secrets" type="button" class="tab is-active" data-tab="secrets" role="tab" aria-selected="true" aria-controls="panel-secrets">Coffre</button>
+        <button id="ext-tab-generator" type="button" class="tab" data-tab="generator" role="tab" aria-selected="false" aria-controls="panel-generator" tabindex="-1">Générateur</button>
+        <button id="ext-tab-settings" type="button" class="tab" data-tab="settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1">Sync &amp; Options</button>
+      </nav>
+
+      <!-- ONGLET SECRETS -->
+      <div id="panel-secrets" role="tabpanel" aria-labelledby="ext-tab-secrets">
+        <div class="toolbar">
+          <label for="search-input" class="sr-only">Rechercher un secret ou un domaine</label>
+          <input id="search-input" class="input" type="search" placeholder="Rechercher un secret ou domaine…">
+          <button id="btn-toggle-add" type="button" class="btn btn-primary btn-sm">+ Nouveau</button>
+        </div>
+
+        <form id="form-add-entry" class="card add-drawer hidden" novalidate>
+          <div class="row-between mb-8">
+            <strong class="mini-title">Nouveau secret</strong>
+            <button id="btn-cancel-add" type="button" class="btn btn-secondary btn-xs">Fermer</button>
+          </div>
+          <div id="add-error" class="alert-error hidden" role="alert"></div>
+          <div class="field">
+            <label for="add-title">Titre *</label>
+            <input id="add-title" class="input" type="text" placeholder="Ex. GitHub, Intranet Artémis" required>
+          </div>
+          <div class="field">
+            <label for="add-user">Identifiant</label>
+            <input id="add-user" class="input input-mono" type="text" placeholder="utilisateur@domaine.fr">
+          </div>
+          <div class="field">
+            <label for="add-secret">Mot de passe / Secret</label>
+            <div class="input-row">
+              <input id="add-secret" class="input input-mono" type="text" autocomplete="off" placeholder="Secret ou bouton Générer">
+              <button id="btn-add-gen" type="button" class="btn btn-secondary btn-xs">Générer</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="add-totp">Clé 2FA TOTP (facultatif)</label>
+            <input id="add-totp" class="input input-mono" type="text" autocomplete="off" placeholder="Secret Base32 ou otpauth://...">
+          </div>
+          <div class="field">
+            <label for="add-url">URL du site</label>
+            <input id="add-url" class="input" type="text" placeholder="https://exemple.fr">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-sm">Enregistrer et chiffrer</button>
+        </form>
+
+        <div id="entries-list" class="entries-list"></div>
+      </div>
+
+      <!-- ONGLET GÉNÉRATEUR -->
+      <div id="panel-generator" class="hidden" role="tabpanel" aria-labelledby="ext-tab-generator">
+        <div class="card">
+          <div class="gen-box">
+            <code id="gen-value" class="gen-code">—</code>
+            <button id="btn-gen-copy" type="button" class="btn btn-primary btn-xs">Copier</button>
+          </div>
+          <div id="gen-meta" class="gen-meta">Robustesse : —</div>
+
+          <div class="field">
+            <label for="gen-len">Longueur : <strong id="gen-len-val">22</strong> caractères</label>
+            <input id="gen-len" type="range" min="12" max="48" value="22" class="range">
+          </div>
+
+          <div class="checks">
+            <label class="check-item"><input id="gen-upper" type="checkbox" checked> A–Z</label>
+            <label class="check-item"><input id="gen-lower" type="checkbox" checked> a–z</label>
+            <label class="check-item"><input id="gen-digits" type="checkbox" checked> 0–9</label>
+            <label class="check-item"><input id="gen-symbols" type="checkbox" checked> !@#</label>
+          </div>
+
+          <button id="btn-gen-refresh" type="button" class="btn btn-secondary btn-full btn-sm">
+            Régénérer un secret
+          </button>
+        </div>
+      </div>
+
+      <!-- ONGLET SYNC & OPTIONS -->
+      <div id="panel-settings" class="hidden" role="tabpanel" aria-labelledby="ext-tab-settings">
+        <div class="card mb-10">
+          <h3 class="mini-title mb-8">Verrouillage &amp; Serveur Aegis</h3>
+          <form id="form-prefs" class="stack">
+            <div class="field mb-4">
+              <label for="pref-server-url">URL du serveur Aegis (WAMP ou HTTPS)</label>
+              <input id="pref-server-url" class="input input-mono" type="url" value="http://localhost/aegis-locker/public/">
+            </div>
+            <div class="input-row">
+              <input id="pref-minutes" class="input" type="number" min="1" max="60" value="5" aria-label="Minutes avant verrouillage automatique">
+              <button type="submit" class="btn btn-secondary btn-sm">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card mb-10">
+          <div class="row-between mb-6">
+            <h3 class="mini-title">Sync serveur MySQL</h3>
+            <span id="ext-sync-badge" class="match-badge">Local</span>
+          </div>
+          <form id="form-ext-sync" class="stack" novalidate>
+            <label for="ext-sync-email" class="sr-only">Adresse e-mail du compte Aegis</label>
+            <input id="ext-sync-email" class="input" type="email" autocomplete="username" placeholder="E-mail du compte Aegis">
+            <label for="ext-sync-pw" class="sr-only">Mot de passe maître</label>
+            <input id="ext-sync-pw" class="input input-mono" type="password" autocomplete="current-password" placeholder="Mot de passe maître">
+            <button id="btn-ext-sync-login" type="submit" class="btn btn-primary btn-sm">
+              Connecter &amp; récupérer le coffre
+            </button>
+          </form>
+          <div id="ext-sync-actions" class="stack hidden mt-8">
+            <div id="ext-sync-user" class="entry-sub">—</div>
+            <div class="input-row">
+              <button id="btn-ext-sync-push" type="button" class="btn btn-primary btn-xs flex-1">Envoyer vers serveur</button>
+              <button id="btn-ext-sync-logout" type="button" class="btn btn-danger btn-xs">Déconnecter</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-10">
+          <h3 class="mini-title mb-6">Sauvegarde portable &amp; Web</h3>
+          <p class="section-desc mb-10">
+            Format <code>.aegis.json</code> 100 % compatible avec le coffre web.
+          </p>
+          <div class="stack">
+            <button id="btn-export" type="button" class="btn btn-primary btn-sm">Exporter sauvegarde chiffrée</button>
+            <button id="btn-import" type="button" class="btn btn-secondary btn-sm">Importer une sauvegarde .aegis.json</button>
+            <button id="btn-open-webapp" type="button" class="btn btn-secondary btn-sm">Ouvrir le coffre complet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <button id="btn-destroy" type="button" class="btn btn-danger btn-full btn-sm">
+            Purger le coffre de l’extension
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <label for="file-import" class="sr-only">Importer un fichier de sauvegarde chiffré Aegis</label>
+  <input id="file-import" type="file" accept=".json,.aegis.json,application/json" class="hidden">
+
+  <script src="./crypto.js"></script>
+  <script src="./totp.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./popup.js"></script>
+</body>
+</html>

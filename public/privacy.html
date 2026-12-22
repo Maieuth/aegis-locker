@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Politique de confidentialité Zero-Knowledge (RGPD & Extension Chrome) et mentions légales d'Aegis · par Artémis Security.">
+  <title>Confidentialité &amp; Mentions légales · Aegis · par Artémis Security</title>
+  <link rel="stylesheet" href="./assets/css/aegis.css">
+</head>
+<body>
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand-lockup brand-link" href="./index.html">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldPrivacy" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+              <linearGradient id="aegisGoldPrivacyHL" x1="32" y1="6" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#92400E" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldPrivacy)" />
+            <path d="M32 8.5L52.5 16.5V33C52.5 47 43.5 57.4 32 63C20.5 57.4 11.5 47 11.5 33V16.5L32 8.5Z" fill="#FFFFFF" />
+            <path d="M32 12L49 18.8V33C49 44.8 41.4 53.7 32 58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldPrivacy)" />
+            <path d="M32 12V58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldPrivacyHL)" />
+            <circle cx="32" cy="31" r="5" fill="#FFFFFF" />
+            <path d="M29.6 34.5H34.4L35.6 44H28.4L29.6 34.5Z" fill="#FFFFFF" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-wordmark">Aegis</span>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Politique de confidentialité Zero-Knowledge &amp; Mentions légales</p>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <nav class="site-nav" aria-label="Navigation principale">
+            <a class="nav-link" href="./index.html">Accueil</a>
+            <a class="nav-link" href="./about.html">À propos</a>
+            <a class="nav-link" href="./pricing.html">Tarifs</a>
+            <a class="nav-link is-active" href="./privacy.html">Confidentialité</a>
+          </nav>
+          <a class="btn btn-primary btn-sm" href="./vault.html">Ouvrir mon coffre</a>
+        </div>
+      </div>
+
+      <div class="page-hero-lead">
+        <span class="hero-kicker">RGPD · Chrome Web Store · Zero-Knowledge</span>
+        <h1 class="hero-headline">
+          Politique de confidentialité &amp; <span class="hero-headline-gold">Mentions légales</span>
+        </h1>
+        <p class="hero-description">
+          Dernière mise à jour : <strong>30 novembre 2026</strong>. Cette page décrit de façon exhaustive quelles données sont
+          traitées par l’application web <strong>Aegis</strong>, l’extension navigateur <strong>Aegis · par Artémis Security</strong>
+          et le site vitrine.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn-secondary btn-sm" href="#donnees-collectees">Données traitées</a>
+          <a class="btn btn-secondary btn-sm" href="#extension-navigateur">Extension navigateur</a>
+          <a class="btn btn-secondary btn-sm" href="#droits-rgpd">Vos droits RGPD</a>
+          <a class="btn btn-secondary btn-sm" href="#mentions-legales">Mentions légales</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <!-- 1. PRINCIPE ZERO-KNOWLEDGE & DONNÉES COLLECTÉES -->
+    <section id="donnees-collectees" class="section-block" aria-labelledby="titre-donnees">
+      <div class="card card-accent">
+        <div class="card-header">
+          <div>
+            <h2 id="titre-donnees" class="card-title">1. Quelles données sont traitées et dans quel but ?</h2>
+            <p class="card-subtitle">Principe fondamental : votre mot de passe maître et vos secrets en clair ne quittent jamais votre navigateur.</p>
+          </div>
+          <span class="badge badge-ok">Zero-Knowledge</span>
+        </div>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Usage</th>
+              <th>Données concernées</th>
+              <th>Stockage</th>
+              <th>Finalité exclusive</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Coffre local (sans compte)</strong></td>
+              <td>Enveloppe chiffrée AES-256-GCM, préférences (délai de verrouillage auto, effacement presse-papiers)</td>
+              <td>Uniquement sur votre poste (<code>localStorage</code> ou <code>chrome.storage.local</code>)</td>
+              <td>Conserver vos secrets chiffrés hors-ligne sans aucune transmission serveur.</td>
+            </tr>
+            <tr>
+              <td><strong>Synchronisation serveur (facultative)</strong></td>
+              <td>Adresse e-mail, nom affiché, clé d’authentification dérivée (hachée Argon2id), sel/itérations KDF, enveloppe chiffrée opaque, adresse IP et horodatage dans <code>audit_logs</code></td>
+              <td>Base MySQL/MariaDB du serveur Aegis configuré par l’utilisateur</td>
+              <td>Authentifier votre compte, synchroniser votre coffre chiffré entre postes et journaliser les connexions/rotations.</td>
+            </tr>
+            <tr>
+              <td><strong>Formulaire de devis (Tarifs)</strong></td>
+              <td>Offre sélectionnée, nom/organisation, e-mail professionnel, taille d’équipe et message libre</td>
+              <td>Table <code>quote_requests</code> (ou fichier serveur privé protégé)</td>
+              <td>Répondre à votre demande commerciale ou de cadrage technique.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. STOCKAGE, CHIFFREMENT & EXTENSION NAVIGATEUR -->
+    <section id="extension-navigateur" class="section-block" aria-labelledby="titre-extension">
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="titre-extension" class="card-title">2. Fonctionnement de l’extension navigateur</h2>
+              <p class="card-subtitle">Déclaration conforme aux règles du Chrome Web Store et Firefox Add-ons.</p>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Stockage local uniquement :</strong> le coffre chiffré reste dans <code>chrome.storage.local</code>. L’extension n’utilise pas <code>chrome.storage.sync</code> et ne transfère rien vers les serveurs de Google.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Session en mémoire vive :</strong> tant que le coffre est déverrouillé, la session active réside uniquement en RAM (<code>chrome.storage.session</code>) et est purgée automatiquement après inactivité, au clic sur « Verrouiller » ou à la fermeture du navigateur.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Remplissage sur action explicite :</strong> l’extension lit uniquement le nom de domaine de l’onglet actif au clic sur l’icône et n’injecte les identifiants que lorsque vous cliquez sur « Remplir ». Aucun historique de navigation n’est collecté.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Synchronisation serveur opt-in :</strong> aucune requête réseau n’est émise tant que vous ne configurez pas volontairement une connexion vers votre serveur Aegis (local ou HTTPS).</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. Services tiers, Cookies &amp; Partage</h2>
+              <p class="card-subtitle">Aucune monétisation, aucun traceur tiers.</p>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Zéro service tiers :</strong> le site et l’extension n’embarquent aucun script analytique, aucune régie publicitaire et aucun CDN externe.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Zéro revente / partage :</strong> vos données ne sont jamais vendues, louées ou cédées à des tiers, ni utilisées pour du profilage ou de l’évaluation de solvabilité.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Cookies strictement techniques :</strong> en mode local, aucun cookie n’est déposé. Si vous activez la synchronisation serveur sur le web, un unique cookie technique de session (<code>aegis_session</code>, attributs <code>HttpOnly</code>, <code>SameSite=Strict</code>, <code>Secure</code> en HTTPS) est utilisé pour maintenir votre authentification.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Chiffrement vérifiable :</strong> la dérivation PBKDF2-HMAC-SHA256 (310 000 itérations) et le chiffrement AES-256-GCM sont vérifiables directement via la <a href="../tests/crypto-check.html">suite de tests cryptographiques</a>.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. CONSERVATION, CONTRÔLES UTILISATEUR & DROITS RGPD -->
+    <section id="droits-rgpd" class="section-block" aria-labelledby="titre-droits">
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="titre-droits" class="card-title">4. Durée de conservation &amp; Contrôle</h2>
+              <p class="card-subtitle">Vous gardez la maîtrise totale de vos données à tout moment.</p>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Coffre local :</strong> conservé tant que vous ne le supprimez pas. Le bouton <em>« Purger le coffre local »</em> (application web ou extension) efface immédiatement et définitivement les données stockées dans le navigateur.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Portabilité :</strong> exportez à tout moment votre coffre chiffré au format ouvert <code>.aegis.json</code>.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Compte serveur synchronisé :</strong> conservé tant que le compte est actif ; supprimé intégralement (enveloppes, sessions et journaux) dans un délai maximal de 30 jours sur demande.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Demandes de devis :</strong> conservées 12 mois maximum à compter du dernier échange commercial.</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">5. Vos droits RGPD &amp; Mises à jour</h2>
+              <p class="card-subtitle">Conformité au Règlement (UE) 2016/679 (RGPD) et loi Informatique et Libertés.</p>
+            </div>
+          </div>
+          <p class="card-body-copy mb-12">
+            Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, de portabilité et d’opposition
+            concernant vos données personnelles (compte de synchronisation ou demande de devis).
+          </p>
+          <p class="card-body-copy mb-12">
+            Pour exercer vos droits ou poser toute question liée à la confidentialité, contactez-nous via
+            <strong>privacy@aegis-locker.fr</strong> *(à activer lors de la mise en ligne)* ou via le
+            <a href="./pricing.html#demande-devis">formulaire de contact</a>. Vous pouvez également introduire une réclamation auprès de la <strong>CNIL</strong> (cnil.fr).
+          </p>
+          <p class="form-hint m-0">
+            En cas d’évolution substantielle de cette politique (par exemple ajout d’une fonctionnalité réseau), la date en tête de page est mise à jour et les utilisateurs sont informés lors de la mise à jour de l’application.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. MENTIONS LÉGALES (LCEN) -->
+    <section id="mentions-legales" class="section-block" aria-labelledby="titre-mentions">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="titre-mentions" class="card-title">6. Mentions légales (LCEN)</h2>
+            <p class="card-subtitle">Champs marqués « À compléter » à renseigner avec vos informations juridiques avant mise en production.</p>
+          </div>
+          <span class="badge">France · LCEN</span>
+        </div>
+
+        <table class="kv-table">
+          <tbody>
+            <tr><th>Éditeur du site et de l’application</th><td>Aegis · par Artémis Security — <em>[À compléter : forme juridique, raison sociale, SIREN / RCS]</em></td></tr>
+            <tr><th>Siège social</th><td><em>[À compléter : adresse complète en France]</em></td></tr>
+            <tr><th>Directeur de la publication</th><td><em>[À compléter : Prénom Nom]</em></td></tr>
+            <tr><th>Contact &amp; Signalement sécurité</th><td><em>[À compléter : contact@aegis-locker.fr / security@aegis-locker.fr]</em></td></tr>
+            <tr><th>Hébergement (production)</th><td><em>[À compléter : nom, raison sociale, adresse et téléphone de l’hébergeur — ex. OVHcloud / Scaleway]</em></td></tr>
+            <tr><th>Propriété intellectuelle</th><td>Les marques, logos, bouclier Aegis, interfaces et codes sources sont protégés par le droit d’auteur. Toute reproduction non autorisée est interdite.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="aegis-footer">
+    <div class="footer-inner">
+      <span><strong>Aegis</strong> · Branche sécurité défensive &amp; secrets de <strong>Artémis Security</strong></span>
+      <div class="footer-links">
+        <a href="./index.html">Accueil</a>
+        <a href="./vault.html">Mon coffre</a>
+        <a href="./about.html">Qui sommes-nous ?</a>
+        <a href="./pricing.html">Tarifs &amp; Offres</a>
+        <a href="./privacy.html">Confidentialité &amp; Mentions légales</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tests cryptographiques · Aegis · par Artémis Security</title>
+  <link rel="stylesheet" href="../public/assets/css/aegis.css">
+  <style>
+    .test-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background-color: var(--bg-pure);
+      border: 1.5px solid var(--cyan-primary);
+      border-radius: var(--radius-md);
+    }
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .test-table th,
+    .test-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--cyan-bright);
+      text-align: left;
+      vertical-align: top;
+    }
+    .test-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .test-detail {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="brand-lockup">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldTest" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldTest)" />
+            <path d="M32 10L51 17.5V33C51 45.8 42.6 55.5 32 60.8C21.4 55.5 13 45.8 13 33V17.5L32 10Z" fill="#FFFFFF" />
+            <circle cx="32" cy="31" r="5.5" fill="url(#aegisGoldTest)" />
+            <path d="M29.4 35H34.6L36 45H28L29.4 35Z" fill="url(#aegisGoldTest)" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-wordmark">Aegis</h1>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Suite de vérification cryptographique client (<code>public/assets/js/crypto.js</code>)</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a class="btn btn-secondary btn-sm" href="../public/vault.html">Retour au coffre</a>
+          <button id="btn-rerun" type="button" class="btn btn-primary btn-sm">Relancer la suite</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <div class="test-summary-bar">
+      <div>
+        <strong id="summary-headline">Exécution de la suite cryptographique…</strong>
+        <div id="summary-subline" class="form-hint">Vérification Web Crypto API, PBKDF2-SHA256, AES-256-GCM, intégrité AEAD et CSPRNG.</div>
+      </div>
+      <span id="summary-badge" class="badge">En cours</span>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Résultats des contrôles cryptographiques</h2>
+          <p class="card-subtitle">Chaque contrôle s’exécute localement dans le navigateur sans aucune requête réseau.</p>
+        </div>
+      </div>
+
+      <table class="test-table">
+        <thead>
+          <tr>
+            <th style="width: 6%;">#</th>
+            <th style="width: 56%;">Contrôle cryptographique</th>
+            <th style="width: 22%;">Statut</th>
+            <th style="width: 16%;">Durée</th>
+          </tr>
+        </thead>
+        <tbody id="tests-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../public/assets/js/crypto.js"></script>
+  <script src="../public/assets/js/totp.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const CryptoAPI = window.AegisCrypto;
+      const TotpAPI = window.AegisTOTP;
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || 'Assertion échouée.');
+        }
+      }
+
+      async function assertRejects(asyncFn, message) {
+        let rejected = false;
+        try {
+          await asyncFn();
+        } catch (_err) {
+          rejected = true;
+        }
+        if (!rejected) {
+          throw new Error(message || 'La promesse aurait dû être rejetée.');
+        }
+      }
+
+      const testCases = [
+        {
+          name: 'Disponibilité de Web Crypto API (contexte sécurisé)',
+          run: async () => {
+            assert(Boolean(CryptoAPI), 'AegisCrypto introuvable.');
+            assert(CryptoAPI.isAvailable(), 'crypto.subtle indisponible dans ce contexte.');
+            return 'crypto.subtle et crypto.getRandomValues opérationnels';
+          },
+        },
+        {
+          name: 'Encodage / décodage Base64 (octets binaires & tampon 64 Ko)',
+          run: async () => {
+            const sample = CryptoAPI.randomBytes(65536);
+            const encoded = CryptoAPI.bytesToBase64(sample);
+            const decoded = CryptoAPI.base64ToBytes(encoded);
+            assert(decoded.length === sample.length, 'Longueur décodée différente.');
+            for (let i = 0; i < sample.length; i += 1) {
+              if (sample[i] !== decoded[i]) {
+                throw new Error(`Divergence à l’octet ${i}`);
+              }
+            }
+            return '65 536 octets aléatoires encodés et restaurés à l’identique';
+          },
+        },
+        {
+          name: 'Empreinte SHA-256 conforme au vecteur NIST ("abc")',
+          run: async () => {
+            const expected = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+            const actual = await CryptoAPI.sha256Hex('abc');
+            assert(actual === expected, `Attendu ${expected}, obtenu ${actual}`);
+            return `SHA-256("abc") = ${actual.slice(0, 24)}…`;
+          },
+        },
+        {
+          name: 'Dérivation PBKDF2-HMAC-SHA256 (clé AES-256 non extractible)',
+          run: async () => {
+            const salt = CryptoAPI.randomBytes(16);
+            const key = await CryptoAPI.deriveKey('Phrase-Maître-Artémis#2026', salt, 20000);
+            assert(key.type === 'secret', 'Type de clé inattendu.');
+            assert(key.extractable === false, 'La clé dérivée ne doit pas être extractible.');
+            assert(key.algorithm.name === 'AES-GCM' && key.algorithm.length === 256, 'Algorithme de clé invalide.');
+            return 'Clé AES-256-GCM dérivée avec extractable=false';
+          },
+        },
+        {
+          name: 'Aller-retour AES-256-GCM sur un coffre JSON Unicode',
+          run: async () => {
+            const payload = {
+              name: 'Coffre Défensif Artémis',
+              entries: [
+                {
+                  id: CryptoAPI.generateUUID(),
+                  title: 'Bastion SSH — Prod €',
+                  secret: 'K9!vQ#7zL@2pX$8nR&5mW',
+                  notes: 'Accès chiffré vérifié (éàùç — 🔐)',
+                },
+              ],
+            };
+            const password = 'Aegis!Master#Password2026';
+            const encrypted = await CryptoAPI.encryptJSON(payload, password, { iterations: 20000 });
+            assert(CryptoAPI.validateEnvelope(encrypted.envelope), 'Enveloppe produite invalide.');
+            const decrypted = await CryptoAPI.decryptJSON(encrypted.envelope, password);
+            assert(JSON.stringify(decrypted.data) === JSON.stringify(payload), 'Données déchiffrées divergentes.');
+            return 'Structure JSON + Unicode restaurée sans altération';
+          },
+        },
+        {
+          name: 'Sécurité sémantique (IND-CPA) : IV et chiffrés uniques',
+          run: async () => {
+            const secret = { token: 'artemis_live_secret_token_987654' };
+            const pw = 'SameMasterPassword!2026';
+            const first = await CryptoAPI.encryptJSON(secret, pw, { iterations: 20000 });
+            const second = await CryptoAPI.encryptJSON(secret, pw, { iterations: 20000 });
+            assert(first.envelope.kdf.salt !== second.envelope.kdf.salt, 'Sels identiques.');
+            assert(first.envelope.cipher.iv !== second.envelope.cipher.iv, 'IV identiques.');
+            assert(first.envelope.ciphertext !== second.envelope.ciphertext, 'Ciphertexts identiques.');
+            return 'Sel 128 bits, IV 96 bits et ciphertext strictement distincts';
+          },
+        },
+        {
+          name: 'Rejet d’un mot de passe maître incorrect',
+          run: async () => {
+            const encrypted = await CryptoAPI.encryptJSON({ ok: true }, 'BonMotDePasse!2026', { iterations: 20000 });
+            await assertRejects(
+              () => CryptoAPI.decryptJSON(encrypted.envelope, 'MauvaisMotDePasse!2026'),
+              'Le déchiffrement avec un mauvais mot de passe aurait dû échouer.'
+            );
+            return 'Échec d’authentification GCM confirmé';
+          },
+        },
+        {
+          name: 'Intégrité AEAD : détection d’altération (bit-flip) dans ciphertext',
+          run: async () => {
+            const pw = 'IntegrityCheck!2026';
+            const encrypted = await CryptoAPI.encryptJSON({ role: 'admin' }, pw, { iterations: 20000 });
+            const tampered = structuredClone(encrypted.envelope);
+            const rawBytes = CryptoAPI.base64ToBytes(tampered.ciphertext);
+            rawBytes[0] ^= 0x01; // Inversion d'un seul bit
+            tampered.ciphertext = CryptoAPI.bytesToBase64(rawBytes);
+
+            await assertRejects(
+              () => CryptoAPI.decryptJSON(tampered, pw),
+              'Un ciphertext altéré d’un bit aurait dû être rejeté.'
+            );
+            return 'Altération d’un seul bit détectée et rejetée';
+          },
+        },
+        {
+          name: 'Intégrité AEAD : détection d’altération de l’IV',
+          run: async () => {
+            const pw = 'IvTamperCheck!2026';
+            const encrypted = await CryptoAPI.encryptJSON({ key: 'secret-value' }, pw, { iterations: 20000 });
+            const tampered = structuredClone(encrypted.envelope);
+            const ivBytes = CryptoAPI.base64ToBytes(tampered.cipher.iv);
+            ivBytes[ivBytes.length - 1] ^= 0x80;
+            tampered.cipher.iv = CryptoAPI.bytesToBase64(ivBytes);
+
+            await assertRejects(
+              () => CryptoAPI.decryptJSON(tampered, pw),
+              'Un IV modifié aurait dû faire échouer le déchiffrement.'
+            );
+            return 'Modification de l’IV rejetée par AES-GCM';
+          },
+        },
+        {
+          name: 'Générateur CSPRNG & évaluateur d’entropie',
+          run: async () => {
+            const generated = new Set();
+            for (let i = 0; i < 15; i += 1) {
+              const pw = CryptoAPI.generatePassword({
+                length: 24,
+                uppercase: true,
+                lowercase: true,
+                digits: true,
+                symbols: true,
+                excludeAmbiguous: true,
+              });
+              assert(pw.length === 24, 'Longueur générée incorrecte.');
+              assert(/[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^a-zA-Z0-9]/.test(pw), 'Classe manquante.');
+              assert(!/[Il1O0o`'"\\]/.test(pw), 'Caractère ambigu présent.');
+              generated.add(pw);
+            }
+            assert(generated.size === 15, 'Collision inattendue détectée.');
+            const weak = CryptoAPI.evaluatePasswordStrength('123456');
+            const strong = CryptoAPI.evaluatePasswordStrength(Array.from(generated)[0]);
+            assert(weak.score === 1 && strong.score === 4, 'Scores d’entropie incohérents.');
+            return `15/15 mots de passe uniques · entropie forte = ${strong.entropyBits} bits`;
+          },
+        },
+        {
+          name: 'Validation KDF production (PBKDF2-HMAC-SHA256 · 310 000 itérations)',
+          run: async () => {
+            const pw = 'ArtemisProductionKDF#2026!';
+            const encrypted = await CryptoAPI.encryptJSON({ mode: 'production' }, pw);
+            assert(encrypted.envelope.kdf.iterations === 310000, 'Itérations par défaut non conformes.');
+            const decrypted = await CryptoAPI.decryptJSON(encrypted.envelope, pw);
+            assert(decrypted.data.mode === 'production', 'Déchiffrement production invalide.');
+            return 'Cycle complet chiffrement + déchiffrement à 310 000 itérations validé';
+          },
+        },
+        {
+          name: 'Dérivation clé d’authentification serveur (deriveAuthKey — séparation de domaine)',
+          run: async () => {
+            const pw = 'MasterPass!2026#Artemis';
+            const k1 = await CryptoAPI.deriveAuthKey(pw, 'Alice@Artemis.fr', 20000);
+            const k2 = await CryptoAPI.deriveAuthKey(pw, 'alice@artemis.fr', 20000);
+            const k3 = await CryptoAPI.deriveAuthKey(pw, 'bob@artemis.fr', 20000);
+            assert(k1 === k2, 'La normalisation d’e-mail doit être déterministe.');
+            assert(k1 !== k3, 'Deux e-mails distincts doivent produire des clés d’authentification distinctes.');
+            assert(k1.length >= 40, 'Taille de clé d’authentification insuffisante.');
+            return `Déterminisme et isolation par e-mail vérifiés (${k1.slice(0, 18)}…)`;
+          },
+        },
+        {
+          name: 'TOTP 2FA conforme au vecteur officiel RFC 6238 (SHA-1 · t=59s)',
+          run: async () => {
+            assert(Boolean(TotpAPI), 'AegisTOTP introuvable.');
+            const rfcSeed = new TextEncoder().encode('12345678901234567890');
+            // Vecteur RFC 6238 Appendix B : 8 digits = 94287082, 6 digits = 287082
+            const code8 = await TotpAPI.generateCodeFromRawBytes(rfcSeed, 59, 30, 8, 'SHA-1');
+            const code6 = await TotpAPI.generateCodeFromRawBytes(rfcSeed, 59, 30, 6, 'SHA-1');
+            assert(code8 === '94287082', `Attendu 94287082, obtenu ${code8}`);
+            assert(code6 === '287082', `Attendu 287082, obtenu ${code6}`);
+            const parsed = TotpAPI.parseSecretInput('otpauth://totp/Aegis:test?secret=JBSWY3DPEHPK3PXP&digits=6&period=30');
+            assert(parsed.secret === 'JBSWY3DPEHPK3PXP', 'Parsing otpauth:// échoué.');
+            return `Vecteur RFC 6238 exact : ${code8} (8 chiffres) / ${code6} (6 chiffres)`;
+          },
+        },
+        {
+          name: 'Chiffrement hybride d’équipe (RSA-OAEP-2048 + enveloppement clé AES-256)',
+          run: async () => {
+            const kp = await CryptoAPI.generateRsaKeyPair();
+            const teamKey = await CryptoAPI.generateRawAesKey();
+            const wrapped = await CryptoAPI.wrapTeamKeyForPublicKey(teamKey, kp.publicKeySpkiB64);
+            const unwrapped = await CryptoAPI.unwrapTeamKeyWithPrivateKey(wrapped, kp.privateKeyPkcs8B64);
+            const enc = await CryptoAPI.encryptRawWithAesKey({ team: 'DevOps', token: 's3cr3t' }, teamKey);
+            const dec = await CryptoAPI.decryptRawWithAesKey(enc.ivB64, enc.ciphertextB64, unwrapped);
+            assert(dec.team === 'DevOps' && dec.token === 's3cr3t', 'Déchiffrement d’équipe échoué.');
+            return 'Enveloppement RSA-OAEP-2048 + déchiffrement AES-256-GCM validés';
+          },
+        },
+        {
+          name: 'Partage éphémère Aegis Drop (clé AES-256 Base64url #fragment)',
+          run: async () => {
+            const enc = await CryptoAPI.encryptEphemeral({ secret: 'MotDePasseEphemeral#2026' });
+            assert(!/[+/=]/.test(enc.keyB64Url), 'Clé non URL-safe.');
+            const dec = await CryptoAPI.decryptEphemeral(enc.iv, enc.ciphertext, enc.keyB64Url);
+            assert(dec.secret === 'MotDePasseEphemeral#2026', 'Déchiffrement Aegis Drop divergent.');
+            return `Clé #fragment URL-safe (${enc.keyB64Url.length} car.) & aller-retour validés`;
+          },
+        },
+        {
+          name: 'Phrase de passe Diceware FR & empreinte SHA-1 (k-Anonymity HIBP)',
+          run: async () => {
+            const p = CryptoAPI.generatePassphrase({ wordCount: 6, capitalize: true, includeNumber: true });
+            assert(p.passphrase.split('-').length === 7, 'Nombre de segments Diceware incorrect.');
+            assert(p.entropyBits >= 45, 'Entropie Diceware insuffisante.');
+            // Vecteur NIST SHA-1("abc") = A9993E364706816ABA3E25717850C26C9CD0D89D
+            const sha1 = await CryptoAPI.sha1Hex('abc');
+            assert(sha1 === 'A9993E364706816ABA3E25717850C26C9CD0D89D', `SHA-1 inattendu: ${sha1}`);
+            return `Diceware (${p.entropyBits} bits) + SHA-1 NIST (${sha1.slice(0, 12)}…) validés`;
+          },
+        },
+      ];
+
+      function escapeHtml(text) {
+        return String(text ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      async function runAllTests() {
+        const tbody = document.getElementById('tests-tbody');
+        const headline = document.getElementById('summary-headline');
+        const subline = document.getElementById('summary-subline');
+        const badge = document.getElementById('summary-badge');
+        const rerunBtn = document.getElementById('btn-rerun');
+
+        rerunBtn.disabled = true;
+        tbody.innerHTML = '';
+        headline.textContent = 'Exécution de la suite cryptographique…';
+        badge.className = 'badge';
+        badge.textContent = 'En cours';
+
+        let passed = 0;
+        let failed = 0;
+        const suiteStart = performance.now();
+
+        for (let i = 0; i < testCases.length; i += 1) {
+          const tc = testCases[i];
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(tc.name)}</strong><div class="test-detail">Exécution…</div></td>
+            <td><span class="badge">En cours</span></td>
+            <td>—</td>
+          `;
+          tbody.appendChild(row);
+
+          const start = performance.now();
+          try {
+            const detail = await tc.run();
+            const duration = (performance.now() - start).toFixed(1);
+            passed += 1;
+            row.innerHTML = `
+              <td>${i + 1}</td>
+              <td><strong>${escapeHtml(tc.name)}</strong><div class="test-detail">${escapeHtml(detail)}</div></td>
+              <td><span class="badge badge-ok">VALIDÉ</span></td>
+              <td><code>${duration} ms</code></td>
+            `;
+          } catch (err) {
+            const duration = (performance.now() - start).toFixed(1);
+            failed += 1;
+            row.innerHTML = `
+              <td>${i + 1}</td>
+              <td><strong>${escapeHtml(tc.name)}</strong><div class="test-detail" style="color: var(--danger);">${escapeHtml(err.message)}</div></td>
+              <td><span class="badge badge-danger">ÉCHEC</span></td>
+              <td><code>${duration} ms</code></td>
+            `;
+          }
+        }
+
+        const totalMs = (performance.now() - suiteStart).toFixed(0);
+        if (failed === 0) {
+          headline.textContent = `Tous les contrôles cryptographiques ont réussi (${passed}/${testCases.length}).`;
+          subline.textContent = `Temps total d’exécution : ${totalMs} ms · Module AegisCrypto conforme.`;
+          badge.className = 'badge badge-ok';
+          badge.textContent = `${passed}/${testCases.length} VALIDÉS`;
+        } else {
+          headline.textContent = `${failed} contrôle(s) en échec sur ${testCases.length}.`;
+          subline.textContent = `Temps total d’exécution : ${totalMs} ms · Vérifiez le contexte sécurisé (localhost / HTTPS).`;
+          badge.className = 'badge badge-danger';
+          badge.textContent = `${failed} ÉCHEC(S)`;
+        }
+
+        rerunBtn.disabled = false;
+      }
+
+      document.getElementById('btn-rerun').addEventListener('click', runAllTests);
+      document.addEventListener('DOMContentLoaded', runAllTests);
+    })();
+  </script>
+</body>
+</html>

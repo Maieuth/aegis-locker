@@ -1,0 +1,16 @@
+# ============================================================================
+# Aegis · par Artémis Security — Protection racine Apache
+# Interdit le listage et l'accès HTTP direct aux dossiers internes.
+# ============================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(\.vscode|config|database|storage|scripts|dist|docker)(/|$) - [F,L]
+  RewriteRule ^\. - [F,L]
+</IfModule>
+
+<FilesMatch "(^\.|composer\.(json|lock)|schema\.sql|config(\.example)?\.php)$">
+  Require all denied
+</FilesMatch>

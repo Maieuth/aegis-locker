@@ -1,0 +1,173 @@
+openapi: 3.1.0
+info:
+  title: Aegis Locker API · par Artémis Security
+  version: 2.0.0
+  description: >
+    Contrat HTTP Zero-Knowledge pour le coffre-fort Aegis. Le serveur ne reçoit jamais
+    de mot de passe maître ni de secret en clair : seules des clés d'authentification
+    dérivées côté client (PBKDF2-HMAC-SHA256) et des enveloppes chiffrées AES-256-GCM transitent.
+servers:
+  - url: http://localhost/aegis-locker/public/api
+    description: Environnement local WAMP
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: aegis_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Jeton hexadécimal 64 caractères (utilisé par l'extension navigateur MV3)
+  schemas:
+    AegisEnvelope:
+      type: object
+      required: [format, version, kdf, cipher, ciphertext]
+      properties:
+        format:
+          type: string
+          const: aegis-vault
+        version:
+          type: integer
+          const: 1
+        kdf:
+          type: object
+          required: [algorithm, hash, iterations, salt]
+          properties:
+            algorithm: { type: string, const: PBKDF2 }
+            hash: { type: string, const: SHA-256 }
+            iterations: { type: integer, minimum: 100000 }
+            salt: { type: string, minLength: 16 }
+        cipher:
+          type: object
+          required: [algorithm, iv, tagLength]
+          properties:
+            algorithm: { type: string, const: AES-GCM }
+            iv: { type: string, minLength: 12 }
+            tagLength: { type: integer, const: 128 }
+        ciphertext:
+          type: string
+          minLength: 16
+        updatedAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string, const: error }
+        message: { type: string }
+paths:
+  /health.php:
+    get:
+      summary: Diagnostic santé PHP, extensions et sonde MySQL/MariaDB
+      responses:
+        '200': { description: Service opérationnel }
+        '503': { description: Extension critique manquante }
+  /auth.php:
+    get:
+      summary: Profil utilisateur connecté et 10 derniers événements audit_logs (action=me)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: action
+          in: query
+          schema: { type: string, enum: [me], default: me }
+      responses:
+        '200': { description: Session active }
+        '401': { description: Non authentifié }
+    post:
+      summary: Authentification Zero-Knowledge (register, login, logout, rotate_auth)
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema: { type: string, enum: [register, login, logout, rotate_auth] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: Opération réussie }
+        '201': { description: Compte créé }
+        '401': { description: Identifiants invalides }
+        '409': { description: Adresse e-mail déjà enregistrée }
+        '415': { description: Content-Type application/json requis }
+        '422': { description: Paramètres invalides }
+        '429': { description: Limite de débit atteinte }
+        '503': { description: Base MySQL/MariaDB indisponible }
+  /vault.php:
+    get:
+      summary: Récupère l'enveloppe chiffrée AES-256-GCM de l'utilisateur connecté
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200': { description: Enveloppe chiffrée et numéro de révision (dates ISO-8601 UTC) }
+        '401': { description: Non authentifié }
+    put:
+      summary: Synchronise une nouvelle enveloppe chiffrée avec verrouillage optimiste
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [envelope]
+              properties:
+                name: { type: string }
+                envelope: { $ref: '#/components/schemas/AegisEnvelope' }
+                expected_revision: { type: integer, nullable: true }
+                force: { type: boolean, default: false }
+      responses:
+        '200': { description: Coffre mis à jour }
+        '201': { description: Premier coffre créé }
+        '409': { description: Conflit de révision (retourne server_envelope et server_revision) }
+        '415': { description: Content-Type application/json requis }
+        '422': { description: Enveloppe non conforme }
+  /contact.php:
+    post:
+      summary: Enregistre une demande de devis (MySQL quote_requests ou repli storage/)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan, full_name, email]
+              properties:
+                plan:
+                  type: string
+                  enum:
+                    - Aegis Équipe
+                    - Aegis Souverain (Entreprise)
+                    - Aegis Souverain — Sur-mesure (SSO / SLA)
+                full_name: { type: string, maxLength: 150 }
+                email: { type: string, format: email }
+                team_scope: { type: string, maxLength: 255 }
+                notes: { type: string, maxLength: 4000 }
+                website: { type: string, description: Champ pot-de-miel anti-spam (doit rester vide) }
+      responses:
+        '201': { description: Demande enregistrée avec code référence AEG-YYYYMMDD-XXXX }
+        '415': { description: Content-Type application/json requis }
+        '422': { description: Validation échouée }
+        '429': { description: Limite de débit atteinte }
+  /download.php:
+    get:
+      summary: Télécharge une archive ZIP générée sur liste blanche
+      parameters:
+        - name: target
+          in: query
+          required: true
+          schema: { type: string, enum: [extension, local] }
+      responses:
+        '200':
+          description: Archive ZIP binaire
+          content:
+            application/zip: {}
+        '400': { description: Cible non autorisée }

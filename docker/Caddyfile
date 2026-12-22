@@ -1,0 +1,6 @@
+# Aegis · par Artémis Security — Reverse Proxy HTTPS automatique (Caddy / Let's Encrypt)
+# Définissez AEGIS_DOMAIN dans .env.docker (ex: aegis.votre-entreprise.fr ou :80 en test local)
+{$AEGIS_DOMAIN::80} {
+  encode zstd gzip
+  reverse_proxy aegis-app:80
+}

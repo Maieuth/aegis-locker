@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aegis Drop · Partage éphémère de secrets chiffré de bout en bout (Burn-After-Reading) par Artémis Security.">
+  <title>Aegis Drop · Partage éphémère Zero-Knowledge</title>
+  <link rel="stylesheet" href="./assets/css/aegis.css">
+</head>
+<body>
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand-lockup brand-link" href="./index.html">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldDrop" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldDrop)" />
+            <path d="M32 10L51 17.5V33C51 45.8 42.6 55.5 32 60.8C21.4 55.5 13 45.8 13 33V17.5L32 10Z" fill="#FFFFFF" />
+            <circle cx="32" cy="31" r="5.5" fill="url(#aegisGoldDrop)" />
+            <path d="M29.4 35H34.6L36 45H28L29.4 35Z" fill="url(#aegisGoldDrop)" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-wordmark">Aegis Drop</span>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Partage éphémère autodestructif · Clé dans le fragment #URL</p>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <nav class="site-nav" aria-label="Navigation principale">
+            <a class="nav-link" href="./index.html">Accueil</a>
+            <a class="nav-link is-active" href="./share.html">Aegis Drop</a>
+            <a class="nav-link" href="./pentest.html">Pentest</a>
+            <a class="nav-link" href="./pricing.html">Tarifs</a>
+          </nav>
+          <a class="btn btn-primary btn-sm" href="./vault.html">Mon coffre</a>
+        </div>
+      </div>
+
+      <div class="page-hero-lead">
+        <span class="hero-kicker">Burn-After-Reading · AES-256-GCM · Zéro secret par e-mail ou Slack</span>
+        <h1 class="hero-headline">
+          Partagez un mot de passe qui <span class="hero-headline-gold">s’autodétruit après lecture</span>.
+        </h1>
+        <p class="hero-description">
+          Le secret est chiffré dans votre navigateur avec une clé AES-256 aléatoire placée uniquement dans le <code>#fragment</code> du lien.
+          Les navigateurs ne transmettent jamais le <code>#fragment</code> au serveur : personne d’autre que le destinataire ne peut lire le message.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <!-- MODE 1 : CRÉER UN PARTAGE ÉPHÉMÈRE -->
+    <section id="drop-create-section" class="two-col-grid" aria-labelledby="titre-drop-create">
+      <div class="card card-accent">
+        <div class="card-header">
+          <div>
+            <h2 id="titre-drop-create" class="card-title">Créer un lien éphémère chiffré</h2>
+            <p class="card-subtitle">Chiffrement AES-256-GCM local avant tout envoi vers le serveur.</p>
+          </div>
+          <span class="badge badge-ok">Zero-Knowledge</span>
+        </div>
+
+        <div id="drop-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="form-drop-create" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="drop-title">Libellé public facultatif (non sensible)</label>
+            <input id="drop-title" class="input" type="text" maxlength="120" placeholder="Ex. Accès préproduction client">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="drop-secret">Secret, mot de passe ou bloc .env à partager *</label>
+            <textarea id="drop-secret" class="textarea input-mono" placeholder="Saisissez le secret à chiffrer localement…" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="drop-views">Destruction après</label>
+              <select id="drop-views" class="select">
+                <option value="1" selected>1 lecture (destruction immédiate)</option>
+                <option value="2">2 lectures</option>
+                <option value="5">5 lectures</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="drop-ttl">Expiration automatique</label>
+              <select id="drop-ttl" class="select">
+                <option value="60">1 heure</option>
+                <option value="1440" selected>24 heures</option>
+                <option value="4320">3 jours</option>
+                <option value="10080">7 jours</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-drop-create" type="submit" class="btn btn-primary btn-full">
+            Chiffrer et générer le lien autodestructif
+          </button>
+        </form>
+
+        <!-- Résultat du lien généré -->
+        <div id="drop-result-box" class="live-cipher-box hidden">
+          <h3 class="section-sub-heading">Lien sécurisé prêt à transmettre</h3>
+          <div class="input-group mb-10">
+            <label for="drop-share-url" class="sr-only">Lien chiffré Aegis Drop</label>
+            <input id="drop-share-url" class="input input-mono" type="text" readonly>
+            <button id="btn-drop-copy" type="button" class="btn btn-primary btn-sm">Copier</button>
+          </div>
+          <p id="drop-result-meta" class="form-hint m-0"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pourquoi Aegis Drop est indispensable en PME ?</h2>
+            <p class="card-subtitle">Stop aux mots de passe qui dorment 5 ans dans Slack, Teams ou Outlook.</p>
+          </div>
+        </div>
+        <ul class="audit-list">
+          <li class="audit-item">
+            <span>Clé AES-256 uniquement dans le <code>#fragment</code></span>
+            <span class="badge badge-ok">Invisible serveur</span>
+          </li>
+          <li class="audit-item">
+            <span>Décrémentation atomique côté serveur</span>
+            <span class="badge badge-ok">Suppression immédiate</span>
+          </li>
+          <li class="audit-item">
+            <span>Prévisualisation anti-bot (Slack/Teams preview)</span>
+            <span class="badge">Clic explicite requis</span>
+          </li>
+          <li class="audit-item">
+            <span>Conformité NIS2 / RGPD</span>
+            <span class="badge badge-ok">Zéro fuite durable</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- MODE 2 : RÉCEPTION & DÉCHIFFREMENT D'UN LIEN (?id=...#key) -->
+    <section id="drop-receive-section" class="auth-layout hidden" aria-labelledby="titre-drop-receive">
+      <div class="card card-accent">
+        <div class="card-header">
+          <div>
+            <h2 id="titre-drop-receive" class="card-title">Un secret chiffré vous a été envoyé</h2>
+            <p id="drop-receive-meta" class="card-subtitle">Vérification de la disponibilité du partage…</p>
+          </div>
+          <span class="badge badge-warn">Éphémère</span>
+        </div>
+
+        <div id="drop-receive-error" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="drop-confirm-step">
+          <p class="card-body-copy mb-14">
+            Par sécurité (et pour empêcher les aperçus automatiques de messagerie de détruire le lien), le déchiffrement
+            ne démarre qu’après votre clic ci-dessous.
+          </p>
+          <button id="btn-drop-reveal" type="button" class="btn btn-primary btn-full">
+            Révéler et déchiffrer le secret maintenant
+          </button>
+        </div>
+
+        <div id="drop-decrypted-step" class="hidden">
+          <div class="alert alert-success mb-12" id="drop-destroyed-notice">
+            Secret déchiffré localement dans votre navigateur.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="drop-decrypted-output">Contenu déchiffré</label>
+            <textarea id="drop-decrypted-output" class="textarea input-mono" readonly></textarea>
+          </div>
+          <div class="actions-row">
+            <button id="btn-drop-copy-decrypted" type="button" class="btn btn-primary btn-sm">Copier le secret</button>
+            <a class="btn btn-secondary btn-sm" href="./share.html">Créer un autre partage</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="drop-toast" class="toast-container" aria-live="polite"></div>
+
+  <footer class="aegis-footer">
+    <div class="footer-inner">
+      <span><strong>Aegis</strong> · Branche sécurité défensive &amp; secrets de <strong>Artémis Security</strong></span>
+      <div class="footer-links">
+        <a href="./index.html">Accueil</a>
+        <a href="./vault.html">Mon coffre</a>
+        <a href="./share.html">Aegis Drop</a>
+        <a href="./pentest.html">Pentest Artémis</a>
+        <a href="./privacy.html">Confidentialité &amp; Mentions légales</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/crypto.js"></script>
+  <script src="./assets/js/share.js"></script>
+</body>
+</html>

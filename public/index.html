@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aegis · par Artémis Security — Coffre-fort défensif à connaissance nulle, extension navigateur Manifest V3 et déploiement local souverain.">
+  <title>Aegis · par Artémis Security — Coffre-fort défensif Zero-Knowledge</title>
+  <link rel="stylesheet" href="./assets/css/aegis.css">
+</head>
+<body>
+  <!-- En-tête & Héros vitrine avec grille subtile -->
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand-lockup brand-link" href="./index.html">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldHome" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+              <linearGradient id="aegisGoldHomeHL" x1="32" y1="6" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#92400E" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldHome)" />
+            <path d="M32 8.5L52.5 16.5V33C52.5 47 43.5 57.4 32 63C20.5 57.4 11.5 47 11.5 33V16.5L32 8.5Z" fill="#FFFFFF" />
+            <path d="M32 12L49 18.8V33C49 44.8 41.4 53.7 32 58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldHome)" />
+            <path d="M32 12V58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldHomeHL)" />
+            <circle cx="32" cy="31" r="5" fill="#FFFFFF" />
+            <path d="M29.6 34.5H34.4L35.6 44H28.4L29.6 34.5Z" fill="#FFFFFF" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-wordmark">Aegis</span>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Coffre-fort défensif &amp; gestion de secrets à connaissance nulle</p>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <nav class="site-nav" aria-label="Navigation principale">
+            <a class="nav-link is-active" href="./index.html">Accueil</a>
+            <a class="nav-link" href="#maquette">Maquette</a>
+            <a class="nav-link" href="#telecharger">Télécharger</a>
+            <a class="nav-link" href="./share.html">Aegis Drop</a>
+            <a class="nav-link" href="./pentest.html">Pentest</a>
+            <a class="nav-link" href="./about.html">À propos</a>
+            <a class="nav-link" href="./pricing.html">Tarifs</a>
+          </nav>
+          <a class="btn btn-primary btn-sm" href="./vault.html">Ouvrir mon coffre</a>
+        </div>
+      </div>
+
+      <div class="page-hero-lead">
+        <span class="hero-kicker">Souverain France · Prêt NIS2 · 2FA TOTP · AES-256-GCM</span>
+        <h1 class="hero-headline">
+          Le coffre-fort souverain français prêt pour <span class="hero-headline-gold">NIS2 &amp; vos équipes tech</span>.
+        </h1>
+        <p class="hero-description">
+          Remplacez les tableurs et mots de passe Chrome par un coffre-fort Zero-Knowledge déployable en 2 minutes (WAMP ou Docker HTTPS),
+          avec <strong>2FA TOTP intégré</strong>, <strong>coffres partagés d’équipe</strong>, <strong>partage éphémère Aegis Drop</strong> et <strong>import Chrome / Bitwarden / .env</strong>.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="./vault.html">Se connecter / Ouvrir mon coffre</a>
+          <a class="btn btn-secondary" href="./share.html">Partage éphémère (Aegis Drop)</a>
+          <a class="btn btn-secondary" href="#telecharger">Télécharger (Local, Docker &amp; Extension)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <!-- ====================================================================
+         SECTION 1 : MAQUETTE INTERACTIVE DE DÉMONSTRATION (SANS COMPTE)
+         ==================================================================== -->
+    <section id="maquette" class="section-block" aria-labelledby="titre-maquette">
+      <div class="section-heading">
+        <h2 id="titre-maquette">Maquette interactive · Essayez Aegis sans créer de compte</h2>
+        <p>
+          Explorez le rendu du coffre-fort sur un jeu de données fictives, testez le générateur CSPRNG et observez un vrai
+          chiffrement <code>AES-256-GCM</code> calculé en direct dans votre navigateur.
+        </p>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-banner">
+          <span>
+            <strong>Mode démonstration :</strong> données fictives en lecture seule — aucune donnée enregistrée.
+          </span>
+          <a class="btn btn-primary btn-sm" href="./vault.html">Passer à mon vrai coffre →</a>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <label for="demo-search" class="sr-only">Filtrer la maquette</label>
+            <input id="demo-search" class="input" type="search" placeholder="Tester la recherche : GitLab, API, SSH, TLS…">
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../tests/crypto-check.html" target="_blank" rel="noopener">
+            Lancer les 11 tests crypto
+          </a>
+        </div>
+
+        <div id="demo-entries-list"></div>
+
+        <!-- Bac à sable cryptographique en direct -->
+        <div class="live-cipher-box two-col-grid">
+          <div class="card">
+            <h3 class="card-title mb-6">Chiffrement AES-256-GCM en direct</h3>
+            <p class="card-subtitle mb-12">
+              Saisissez un texte factice : un nouvel IV 96 bits est généré à chaque clic.
+            </p>
+            <div class="input-group">
+              <input id="demo-cipher-input" class="input input-mono" type="text" value="Clé-API-Démo-Artémis-2026" aria-label="Texte à chiffrer en démonstration">
+              <button id="btn-demo-encrypt" type="button" class="btn btn-primary btn-sm">Chiffrer</button>
+            </div>
+            <div class="cipher-output">
+              <div><strong>IV (96 bits) :</strong> <span id="demo-cipher-iv">—</span></div>
+              <div class="mt-6"><strong>Ciphertext + Tag GCM :</strong> <span id="demo-cipher-ct">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title mb-6">Générateur CSPRNG (24 caractères)</h3>
+            <p class="card-subtitle mb-12">
+              Tirage uniforme sans biais modulo via <code>crypto.getRandomValues</code>.
+            </p>
+            <div class="generator-output-box mb-10">
+              <span id="demo-gen-pw" class="generator-output-text gen-output-compact">—</span>
+              <button id="btn-demo-gen-copy" type="button" class="btn btn-primary btn-sm">Copier</button>
+            </div>
+            <div class="flex-between-wrap">
+              <span id="demo-gen-meta" class="form-hint">—</span>
+              <button id="btn-demo-gen" type="button" class="btn btn-secondary btn-sm">Régénérer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2 : TÉLÉCHARGEMENTS (EXTENSION NAVIGATEUR & LOCAL)
+         ==================================================================== -->
+    <section id="telecharger" class="section-block" aria-labelledby="titre-telecharger">
+      <div class="section-heading">
+        <h2 id="titre-telecharger">Télécharger Aegis (Extension navigateur &amp; Version locale)</h2>
+        <p>
+          Installez Aegis en toute autonomie : extension Manifest V3 pour le remplissage de vos formulaires, ou archive locale
+          complète à héberger sur votre poste WAMP / serveur interne.
+        </p>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Carte Téléchargement 1 : Extension Navigateur -->
+        <article class="service-card card-accent">
+          <div>
+            <div class="card-header card-header-service">
+              <div>
+                <h3 class="card-title">Extension navigateur (Manifest V3)</h3>
+                <p class="card-subtitle">Chrome, Edge, Brave, Opera &amp; Firefox · format <code>.zip</code></p>
+              </div>
+              <span class="pricing-badge-gold">MV3 Ready</span>
+            </div>
+            <ul class="feature-list">
+              <li><span class="feature-check">✓</span><span>Détection du domaine actif et remplissage automatique sur clic explicite.</span></li>
+              <li><span class="feature-check">✓</span><span>Session en RAM uniquement (<code>storage.session</code>) + verrouillage automatique.</span></li>
+              <li><span class="feature-check">✓</span><span>100 % compatible avec les sauvegardes chiffrées <code>.aegis.json</code> du coffre web.</span></li>
+            </ul>
+            <ol class="steps-mini">
+              <li>Téléchargez et décompressez <code>aegis-extension-mv3.zip</code>.</li>
+              <li>Ouvrez <code>chrome://extensions</code> (ou <code>edge://extensions</code>) et activez le <strong>Mode développeur</strong>.</li>
+              <li>Cliquez sur <strong>Charger l’extension non empaquetée</strong> et sélectionnez le dossier extrait.</li>
+            </ol>
+          </div>
+          <div class="actions-row-sep">
+            <a class="btn btn-primary" href="./api/download.php?target=extension">
+              Télécharger l’extension (.zip)
+            </a>
+          </div>
+        </article>
+
+        <!-- Carte Téléchargement 2 : Version locale -->
+        <article class="service-card">
+          <div>
+            <div class="card-header card-header-service">
+              <div>
+                <h3 class="card-title">Package local auto-hébergé (WAMP / LAMP)</h3>
+                <p class="card-subtitle">Application complète + schéma MySQL + tests + extension</p>
+              </div>
+              <span class="badge badge-ok">Local &amp; Souverain</span>
+            </div>
+            <ul class="feature-list">
+              <li><span class="feature-check">✓</span><span>Zéro dépendance CDN externe : fonctionne même en environnement isolé hors-ligne.</span></li>
+              <li><span class="feature-check">✓</span><span>Inclut l’application web, l’API santé PHP, le schéma <code>database/schema.sql</code> et la suite de tests.</span></li>
+              <li><span class="feature-check">✓</span><span>Idéal pour un déploiement personnel ou sur un serveur interne d’équipe.</span></li>
+            </ul>
+            <ol class="steps-mini">
+              <li>Téléchargez et extrayez <code>aegis-locker-local.zip</code> dans <code>C:\wamp64\www\aegis-locker\</code>.</li>
+              <li>Démarrez WAMP et ouvrez <code>http://localhost/aegis-locker/public/vault.html</code>.</li>
+              <li>(Optionnel) Importez <code>database/schema.sql</code> dans phpMyAdmin.</li>
+            </ol>
+          </div>
+          <div class="actions-row-sep">
+            <a class="btn btn-primary" href="./api/download.php?target=local">
+              Télécharger Aegis Local (.zip)
+            </a>
+            <a class="btn btn-secondary" href="./vault.html">
+              Ouvrir sur ce poste
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3 : QUI SOMMES-NOUS & TARIFS (APERÇU + REDIRECTIONS)
+         ==================================================================== -->
+    <section class="section-block" aria-label="Présentation et tarifs">
+      <div class="two-col-grid">
+        <article class="service-card">
+          <div>
+            <span class="pillar-tag inline-tag">ARTÉMIS SECURITY &amp; AEGIS</span>
+            <h2 class="card-title card-title-lg">Qui sommes-nous ? Que faisons-nous ?</h2>
+            <p class="card-subtitle card-body-copy">
+              <strong>Aegis</strong> est la branche coffre-fort et sécurité défensive d’<strong>Artémis Security</strong>
+              (pôle pentest et audits offensifs). Découvrez notre vision, nos engagements Zero-Knowledge et nos missions d’accompagnement.
+            </p>
+          </div>
+          <div>
+            <a class="btn btn-secondary" href="./about.html">Découvrir qui nous sommes →</a>
+          </div>
+        </article>
+
+        <article class="service-card">
+          <div>
+            <span class="pillar-tag inline-tag">OFFRES &amp; LICENCES</span>
+            <h2 class="card-title card-title-lg">Gratuit en local, évolutif en équipe</h2>
+            <p class="card-subtitle card-body-copy">
+              Démarrez gratuitement avec <strong>Aegis Essentiel (0 €)</strong> ou explorez nos licences
+              <strong>Équipe (dès 4 €/u/mois)</strong> et <strong>Souverain On-Premise (dès 149 €/mois)</strong>.
+            </p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="./pricing.html">Consulter les tarifs &amp; offres →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BANDEAU FINAL VERS L'ESPACE COFFRE-FORT -->
+    <section class="cta-band" aria-label="Accès au coffre-fort">
+      <div>
+        <h2>Prêt à protéger vos vrais mots de passe et clés API ?</h2>
+        <p>
+          Accédez à votre espace dédié <strong>Mon Coffre</strong> pour créer ou déverrouiller votre coffre-fort chiffré en AES-256-GCM.
+        </p>
+      </div>
+      <div class="hero-cta-row">
+        <a class="btn btn-primary" href="./vault.html">Ouvrir mon coffre Aegis</a>
+        <a class="btn btn-secondary" href="./pricing.html">Voir les tarifs</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="landing-toast" class="toast-container" aria-live="polite"></div>
+
+  <footer class="aegis-footer">
+    <div class="footer-inner">
+      <span><strong>Aegis</strong> · Branche sécurité défensive &amp; secrets de <strong>Artémis Security</strong></span>
+      <div class="footer-links">
+        <a href="./index.html">Accueil</a>
+        <a href="./vault.html">Mon coffre</a>
+        <a href="./about.html">Qui sommes-nous ?</a>
+        <a href="./pricing.html">Tarifs &amp; Offres</a>
+        <a href="./privacy.html">Confidentialité &amp; Mentions légales</a>
+        <a href="../tests/crypto-check.html" target="_blank" rel="noopener">Tests crypto</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/crypto.js"></script>
+  <script src="./assets/js/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Coffre-fort Aegis · par Artémis Security — Espace protégé Zero-Knowledge (AES-256-GCM & PBKDF2-SHA256).">
+  <title>Mon Coffre · Aegis · par Artémis Security</title>
+  <link rel="stylesheet" href="./assets/css/aegis.css">
+</head>
+<body>
+  <!-- En-tête & Héros avec grille subtile -->
+  <header class="aegis-hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand-lockup brand-link" href="./index.html">
+          <svg class="brand-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldMain" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+              <linearGradient id="aegisGoldHighlight" x1="32" y1="6" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#92400E" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldMain)" />
+            <path d="M32 8.5L52.5 16.5V33C52.5 47 43.5 57.4 32 63C20.5 57.4 11.5 47 11.5 33V16.5L32 8.5Z" fill="#FFFFFF" />
+            <path d="M32 12L49 18.8V33C49 44.8 41.4 53.7 32 58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldMain)" />
+            <path d="M32 12V58.6C22.6 53.7 15 44.8 15 33V18.8L32 12Z" fill="url(#aegisGoldHighlight)" />
+            <circle cx="32" cy="31" r="5" fill="#FFFFFF" />
+            <path d="M29.6 34.5H34.4L35.6 44H28.4L29.6 34.5Z" fill="#FFFFFF" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-wordmark">Aegis</h1>
+              <span class="brand-parent">par Artémis Security</span>
+            </div>
+            <p class="brand-tagline">Espace Coffre-fort · Chiffrement Zero-Knowledge</p>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <nav class="site-nav" aria-label="Navigation principale">
+            <a class="nav-link" href="./index.html">Accueil</a>
+            <a class="nav-link" href="./share.html">Aegis Drop</a>
+            <a class="nav-link" href="./pentest.html">Pentest</a>
+            <a class="nav-link" href="./about.html">À propos</a>
+            <a class="nav-link" href="./pricing.html">Tarifs</a>
+            <a class="nav-link is-active" href="./vault.html">Mon coffre</a>
+          </nav>
+          <div id="api-status-pill" class="status-pill" data-state="loading" title="État de l'API locale WAMP">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="api-status-text">Vérification API…</span>
+          </div>
+          <button id="btn-lock-top" type="button" class="btn btn-primary btn-sm hidden">
+            Verrouiller le coffre
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-meta-strip">
+        <span>Chiffrement intégral dans votre navigateur · Aucun secret en clair transmis au serveur</span>
+        <div class="crypto-badges">
+          <span class="meta-chip">AES-256-GCM</span>
+          <span class="meta-chip">PBKDF2-SHA256 · 310k</span>
+          <span class="meta-chip">Zero-Knowledge</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="aegis-main">
+    <div id="crypto-context-banner" class="alert alert-error hidden" role="alert">
+      <strong>Web Crypto API indisponible :</strong> ouvrez Aegis via <code>http://localhost/aegis-locker/public/vault.html</code>
+      ou en HTTPS afin d’activer le chiffrement matériel du navigateur.
+    </div>
+
+    <!-- ====================================================================
+         VUE 1 : AUTHENTIFICATION (Création ou Déverrouillage)
+         ==================================================================== -->
+    <section id="view-auth" class="auth-layout" aria-label="Accès au coffre-fort">
+      <!-- Panneau A : Initialisation d'un nouveau coffre -->
+      <div id="auth-init-panel" class="card card-accent hidden">
+        <div class="auth-header">
+          <svg class="auth-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldInit" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldInit)" />
+            <path d="M32 10L51 17.5V33C51 45.8 42.6 55.5 32 60.8C21.4 55.5 13 45.8 13 33V17.5L32 10Z" fill="#FFFFFF" />
+            <circle cx="32" cy="31" r="5.5" fill="url(#aegisGoldInit)" />
+            <path d="M29.4 35H34.6L36 45H28L29.4 35Z" fill="url(#aegisGoldInit)" />
+          </svg>
+          <h2 class="auth-title">Initialiser votre coffre Aegis</h2>
+          <p class="auth-desc">
+            Définissez un mot de passe maître robuste. Il dérive localement votre clé AES-256-GCM et ne quitte jamais ce poste.
+          </p>
+        </div>
+
+        <div id="init-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="form-create-vault" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="init-vault-name">Nom du coffre</label>
+            <input id="init-vault-name" class="input" type="text" value="Coffre principal" maxlength="80" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="init-password">Mot de passe maître</label>
+            <div class="input-group">
+              <input id="init-password" class="input input-mono" type="password" autocomplete="new-password" placeholder="Minimum 12 caractères recommandés" required>
+              <button id="btn-toggle-init-pw" type="button" class="btn btn-secondary btn-sm">Afficher</button>
+            </div>
+            <div class="strength-meter" aria-live="polite">
+              <div class="strength-track">
+                <div id="init-strength-fill" class="strength-fill" data-level="weak"></div>
+              </div>
+              <div class="strength-caption">
+                <span id="init-strength-label">Robustesse : —</span>
+                <span id="init-strength-bits">0 bit</span>
+              </div>
+              <p id="init-strength-advice" class="form-hint mt-4-0">
+                Privilégiez une phrase de passe longue et unique.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="init-password-confirm">Confirmation du mot de passe maître</label>
+            <input id="init-password-confirm" class="input input-mono" type="password" autocomplete="new-password" placeholder="Saisissez de nouveau le mot de passe maître" required>
+          </div>
+
+          <button id="btn-create-vault" type="submit" class="btn btn-primary btn-full">
+            Créer et chiffrer le coffre
+          </button>
+        </form>
+
+        <div class="auth-divider">ou restaurer un coffre existant</div>
+
+        <div class="auth-secondary-actions">
+          <span class="form-hint">Vous disposez déjà d’une sauvegarde <code>.aegis.json</code> ?</span>
+          <button id="btn-import-from-init" type="button" class="btn btn-secondary btn-sm">
+            Importer une sauvegarde
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau B : Déverrouillage d'un coffre existant -->
+      <div id="auth-unlock-panel" class="card card-accent hidden">
+        <div class="auth-header">
+          <svg class="auth-emblem" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="aegisGoldUnlock" x1="8" y1="4" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="52%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+            </defs>
+            <path d="M32 3L58 13V33C58 50.2 46.8 62.6 32 69C17.2 62.6 6 50.2 6 33V13L32 3Z" fill="url(#aegisGoldUnlock)" />
+            <path d="M32 10L51 17.5V33C51 45.8 42.6 55.5 32 60.8C21.4 55.5 13 45.8 13 33V17.5L32 10Z" fill="#FFFFFF" />
+            <circle cx="32" cy="31" r="5.5" fill="url(#aegisGoldUnlock)" />
+            <path d="M29.4 35H34.6L36 45H28L29.4 35Z" fill="url(#aegisGoldUnlock)" />
+          </svg>
+          <h2 class="auth-title">Déverrouiller le coffre Aegis</h2>
+          <p class="auth-desc">
+            Saisissez votre mot de passe maître pour dériver la clé AES-256-GCM en mémoire vive.
+          </p>
+        </div>
+
+        <dl class="vault-meta-box">
+          <div>
+            <dt>Chiffrement</dt>
+            <dd id="unlock-meta-cipher">—</dd>
+          </div>
+          <div>
+            <dt>Dérivation KDF</dt>
+            <dd id="unlock-meta-kdf">—</dd>
+          </div>
+          <div>
+            <dt>Dernière mise à jour</dt>
+            <dd id="unlock-meta-updated">—</dd>
+          </div>
+          <div>
+            <dt>Empreinte SHA-256</dt>
+            <dd id="unlock-meta-fingerprint">—</dd>
+          </div>
+        </dl>
+
+        <div id="unlock-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="form-unlock-vault" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="unlock-password">Mot de passe maître</label>
+            <div class="input-group">
+              <input id="unlock-password" class="input input-mono" type="password" autocomplete="current-password" placeholder="Votre mot de passe maître" required>
+              <button id="btn-toggle-unlock-pw" type="button" class="btn btn-secondary btn-sm">Afficher</button>
+            </div>
+          </div>
+
+          <button id="btn-unlock-vault" type="submit" class="btn btn-primary btn-full">
+            Déverrouiller le coffre
+          </button>
+        </form>
+
+        <div class="auth-divider">Maintenance locale</div>
+
+        <div class="auth-secondary-actions">
+          <button id="btn-import-from-unlock" type="button" class="btn btn-secondary btn-sm">
+            Importer .aegis.json
+          </button>
+          <button id="btn-reset-from-unlock" type="button" class="btn btn-danger btn-sm">
+            Réinitialiser le coffre local
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau C : Récupération depuis un compte serveur Zero-Knowledge -->
+      <div id="auth-server-card" class="card mt-16">
+        <div class="card-header card-header-compact">
+          <div>
+            <h3 class="card-title card-title-sm">Récupérer mon coffre depuis le serveur MySQL</h3>
+            <p class="card-subtitle">Déjà inscrit sur un autre poste ? Connectez-vous pour rapatrier votre enveloppe chiffrée.</p>
+          </div>
+          <span class="badge">Sync MySQL</span>
+        </div>
+        <div id="restore-error" class="alert alert-error hidden" role="alert"></div>
+        <form id="form-server-restore" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="restore-email">Adresse e-mail</label>
+              <input id="restore-email" class="input" type="email" autocomplete="username" placeholder="vous@domaine.fr" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="restore-password">Mot de passe maître</label>
+              <input id="restore-password" class="input input-mono" type="password" autocomplete="current-password" placeholder="Mot de passe maître" required>
+            </div>
+          </div>
+          <button id="btn-server-restore" type="submit" class="btn btn-secondary btn-sm btn-full">
+            Connexion serveur &amp; déchiffrement local
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VUE 2 : ESPACE COFFRE-FORT DÉVERROUILLÉ
+         ==================================================================== -->
+    <section id="view-workspace" class="hidden" aria-label="Espace coffre-fort">
+      <nav class="tabs-bar" aria-label="Navigation du coffre">
+        <div class="tabs-list" role="tablist" aria-label="Sections du coffre">
+          <button id="tab-btn-vault" type="button" class="tab-btn is-active" data-tab="vault" role="tab" aria-selected="true" aria-controls="tab-vault">
+            Coffre de secrets
+          </button>
+          <button id="tab-btn-teams" type="button" class="tab-btn" data-tab="teams" role="tab" aria-selected="false" aria-controls="tab-teams" tabindex="-1">
+            Équipes (RBAC)
+          </button>
+          <button id="tab-btn-generator" type="button" class="tab-btn" data-tab="generator" role="tab" aria-selected="false" aria-controls="tab-generator" tabindex="-1">
+            Générateur &amp; Diceware
+          </button>
+          <button id="tab-btn-security" type="button" class="tab-btn" data-tab="security" role="tab" aria-selected="false" aria-controls="tab-security" tabindex="-1">
+            NIS2, Import &amp; Sécurité
+          </button>
+        </div>
+        <span id="session-autolock-label" class="session-indicator">Verrouillage auto : 5 min</span>
+      </nav>
+
+      <!-- ONGLET 1 : COFFRE DE SECRETS -->
+      <div id="tab-vault" role="tabpanel" aria-labelledby="tab-btn-vault">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Secrets protégés</div>
+            <div id="stat-total" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Favoris</div>
+            <div id="stat-favorites" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Indice défensif</div>
+            <div id="stat-score" class="stat-value stat-value-gold">100%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Alertes d’hygiène</div>
+            <div id="stat-alerts" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <label for="search-entries" class="sr-only">Rechercher dans le coffre</label>
+            <input id="search-entries" class="input" type="search" placeholder="Rechercher un secret, identifiant, domaine ou tag… (Ctrl+K)">
+          </div>
+          <button id="btn-new-entry" type="button" class="btn btn-primary">
+            + Nouveau secret
+          </button>
+        </div>
+
+        <div id="category-filters" class="filter-pills" aria-label="Filtrer par catégorie">
+          <button type="button" class="filter-pill is-active" data-category="all">Tous</button>
+          <button type="button" class="filter-pill" data-category="favorites">Favoris</button>
+          <button type="button" class="filter-pill" data-category="identifiant">Identifiants web</button>
+          <button type="button" class="filter-pill" data-category="cle_api">Clés API / Jetons</button>
+          <button type="button" class="filter-pill" data-category="acces_infra">Accès infrastructure</button>
+          <button type="button" class="filter-pill" data-category="certificat">Certificats / Clés</button>
+          <button type="button" class="filter-pill" data-category="note_securisee">Notes sécurisées</button>
+        </div>
+
+        <div id="entries-container"></div>
+      </div>
+
+      <!-- ONGLET 2 : ÉQUIPES & COFFRES PARTAGÉS ZERO-KNOWLEDGE (RBAC) -->
+      <div id="tab-teams" class="hidden" role="tabpanel" aria-labelledby="tab-btn-teams">
+        <div id="teams-offline-box" class="card card-accent">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Coffres partagés d’équipe (RSA-OAEP-2048 + AES-256-GCM)</h2>
+              <p class="card-subtitle">
+                Connectez-vous à un compte serveur dans l’onglet <strong>NIS2, Import &amp; Sécurité</strong> pour créer des coffres partagés avec contrôle d’accès par rôles (<code>owner</code>, <code>admin</code>, <code>editor</code>, <code>viewer</code>).
+              </p>
+            </div>
+            <span class="badge">Zero-Knowledge B2B</span>
+          </div>
+          <ul class="feature-list mb-14">
+            <li><span class="feature-check">✓</span><span>Chaque collaborateur possède une paire de clés RSA-OAEP-2048 (clé privée chiffrée par son mot de passe maître).</span></li>
+            <li><span class="feature-check">✓</span><span>La clé AES-256 du coffre d’équipe est enveloppée individuellement pour chaque membre autorisé.</span></li>
+            <li><span class="feature-check">✓</span><span>Révocation immédiate d’un collaborateur sortant et journalisation dans <code>audit_logs</code>.</span></li>
+          </ul>
+          <button id="btn-go-sync-from-teams" type="button" class="btn btn-primary btn-sm">
+            Configurer la synchronisation serveur →
+          </button>
+        </div>
+
+        <div id="teams-online-box" class="hidden">
+          <div id="teams-error" class="alert alert-error hidden" role="alert"></div>
+
+          <div id="teams-keypair-setup" class="card card-accent mb-20 hidden">
+            <h2 class="card-title mb-6">Activer le chiffrement asymétrique d’équipe</h2>
+            <p class="card-subtitle mb-12">
+              Générez votre paire de clés <strong>RSA-OAEP-2048</strong> dans le navigateur : seule votre clé publique est visible par vos collègues, votre clé privée reste chiffrée par votre clé maître.
+            </p>
+            <button id="btn-init-team-keypair" type="button" class="btn btn-primary btn-sm">
+              Générer mes clés RSA-OAEP d’équipe
+            </button>
+          </div>
+
+          <div id="teams-workspace" class="hidden">
+            <div class="card mb-20">
+              <div class="card-header card-header-compact">
+                <div>
+                  <h2 class="card-title">Créer un coffre partagé d’équipe</h2>
+                  <p class="card-subtitle">Idéal pour une équipe DevOps, Marketing, Direction ou Projet client.</p>
+                </div>
+                <button id="btn-refresh-teams" type="button" class="btn btn-secondary btn-sm">Actualiser</button>
+              </div>
+              <form id="form-create-team" class="input-group" novalidate>
+                <label for="team-new-name" class="sr-only">Nom de la nouvelle équipe</label>
+                <input id="team-new-name" class="input" type="text" placeholder="Ex. Équipe Infra & Production" maxlength="100" required>
+                <button id="btn-create-team" type="submit" class="btn btn-primary btn-sm">+ Créer le coffre d’équipe</button>
+              </form>
+            </div>
+
+            <div id="teams-list-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 3 : GÉNÉRATEUR CSPRNG & PHRASE DE PASSE DICEWARE -->
+      <div id="tab-generator" class="hidden" role="tabpanel" aria-labelledby="tab-btn-generator">
+        <div class="two-col-grid">
+          <div class="card card-accent">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Générateur cryptographique</h2>
+                <p class="card-subtitle">Entropie matérielle via <code>crypto.getRandomValues</code> avec tirage uniforme sans biais.</p>
+              </div>
+            </div>
+
+            <div class="generator-output-box">
+              <span id="gen-output" class="generator-output-text">—</span>
+              <button id="btn-gen-copy" type="button" class="btn btn-primary btn-sm">Copier</button>
+            </div>
+
+            <div class="strength-meter mb-18">
+              <div class="strength-track">
+                <div id="gen-strength-fill" class="strength-fill" data-level="strong"></div>
+              </div>
+              <div class="strength-caption">
+                <span id="gen-strength-label">Robustesse : —</span>
+                <span id="gen-strength-bits">0 bit</span>
+              </div>
+              <p id="gen-strength-advice" class="form-hint mt-4-0"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="gen-length">
+                Longueur : <strong id="gen-length-val">24</strong> caractères
+              </label>
+              <input id="gen-length" class="range-input" type="range" min="12" max="64" value="24">
+            </div>
+
+            <div class="checkbox-grid">
+              <label class="checkbox-card">
+                <input id="gen-upper" type="checkbox" checked> Majuscules (A–Z)
+              </label>
+              <label class="checkbox-card">
+                <input id="gen-lower" type="checkbox" checked> Minuscules (a–z)
+              </label>
+              <label class="checkbox-card">
+                <input id="gen-digits" type="checkbox" checked> Chiffres (0–9)
+              </label>
+              <label class="checkbox-card">
+                <input id="gen-symbols" type="checkbox" checked> Symboles (!@#…)
+              </label>
+            </div>
+
+            <label class="checkbox-card mb-18">
+              <input id="gen-no-ambiguous" type="checkbox"> Exclure les caractères ambigus (I, l, 1, O, 0)
+            </label>
+
+            <div class="actions-row">
+              <button id="btn-gen-refresh" type="button" class="btn btn-primary">
+                Régénérer
+              </button>
+              <button id="btn-gen-use-new" type="button" class="btn btn-secondary">
+                Enregistrer dans un nouveau secret
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Phrase de passe Diceware (Français)</h2>
+                <p class="card-subtitle">Mémorisable pour un mot de passe maître, tirée via CSPRNG natif.</p>
+              </div>
+              <span class="badge badge-ok">Diceware FR</span>
+            </div>
+
+            <div class="generator-output-box mb-10">
+              <span id="gen-passphrase-output" class="generator-output-text gen-output-compact">—</span>
+              <button id="btn-passphrase-copy" type="button" class="btn btn-primary btn-sm">Copier</button>
+            </div>
+            <p id="gen-passphrase-meta" class="form-hint mb-14">—</p>
+
+            <div class="form-group">
+              <label class="form-label" for="gen-passphrase-words">
+                Nombre de mots : <strong id="gen-passphrase-words-val">5</strong>
+              </label>
+              <input id="gen-passphrase-words" class="range-input" type="range" min="4" max="9" value="5">
+            </div>
+
+            <div class="checkbox-grid">
+              <label class="checkbox-card">
+                <input id="gen-passphrase-cap" type="checkbox" checked> Majuscules
+              </label>
+              <label class="checkbox-card">
+                <input id="gen-passphrase-num" type="checkbox" checked> Nombre aléatoire
+              </label>
+            </div>
+
+            <div class="actions-row mb-18">
+              <button id="btn-passphrase-refresh" type="button" class="btn btn-primary btn-sm">Nouvelle phrase</button>
+              <button id="btn-passphrase-use" type="button" class="btn btn-secondary btn-sm">Créer un secret avec</button>
+            </div>
+
+            <ul class="audit-list">
+              <li class="audit-item">
+                <span>Comptes SaaS / Équipe</span>
+                <span class="badge badge-ok">≥ 80 bits + 2FA TOTP</span>
+              </li>
+              <li class="audit-item">
+                <span>Accès SSH / BDD / Clés API</span>
+                <span class="badge badge-ok">≥ 128 bits · rotation 90 j</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 4 : CONFORMITÉ NIS2, MIGRATION, 2FA & DIAGNOSTIC -->
+      <div id="tab-security" class="hidden" role="tabpanel" aria-labelledby="tab-btn-security">
+        <!-- Bandeau Conformité NIS2 & HIBP k-Anonymity -->
+        <div class="nis2-banner">
+          <div>
+            <strong>Conformité NIS2 (Article 21) &amp; Détection de fuites</strong>
+            <div class="form-hint">Exportez un rapport d’audit sans secret en clair ou contrôlez vos mots de passe via k-Anonymity (seuls 5 caractères SHA-1 envoyés).</div>
+          </div>
+          <div class="actions-row-sm">
+            <button id="btn-export-nis2-csv" type="button" class="btn btn-primary btn-sm">Rapport NIS2 (CSV)</button>
+            <button id="btn-print-nis2" type="button" class="btn btn-secondary btn-sm">Imprimer / PDF</button>
+            <button id="btn-check-hibp" type="button" class="btn btn-secondary btn-sm">Vérifier fuites HIBP</button>
+          </div>
+        </div>
+
+        <div id="hibp-results-card" class="card mb-20 hidden">
+          <div class="card-header card-header-compact">
+            <div>
+              <h2 class="card-title">Résultats de vérification Have I Been Pwned (k-Anonymity)</h2>
+              <p class="card-subtitle">Aucun mot de passe en clair n’a quitté votre navigateur.</p>
+            </div>
+          </div>
+          <ul id="hibp-results-list" class="audit-list"></ul>
+        </div>
+
+        <div class="two-col-grid mb-20">
+          <div class="card card-accent">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Audit d’hygiène du coffre</h2>
+                <p class="card-subtitle">Analyse locale en mémoire des secrets faibles, dupliqués ou anciens.</p>
+              </div>
+            </div>
+            <ul id="audit-summary-list" class="audit-list"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Posture cryptographique</h2>
+                <p class="card-subtitle">Métadonnées publiques de l’enveloppe AES-256-GCM active.</p>
+              </div>
+            </div>
+            <table class="kv-table">
+              <tbody>
+                <tr><th>Algorithme</th><td id="diag-cipher">—</td></tr>
+                <tr><th>Dérivation de clé</th><td id="diag-kdf">—</td></tr>
+                <tr><th>Révision du coffre</th><td id="diag-revision">—</td></tr>
+                <tr><th>Taille chiffrée</th><td id="diag-size">—</td></tr>
+                <tr><th>Dernière écriture</th><td id="diag-updated">—</td></tr>
+                <tr><th>Empreinte SHA-256</th><td id="diag-fingerprint">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col-grid mb-20">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Sauvegardes &amp; Verrouillage</h2>
+                <p class="card-subtitle">Exportez uniquement des enveloppes chiffrées <code>.aegis.json</code>.</p>
+              </div>
+            </div>
+
+            <form id="form-preferences" class="mb-18">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="pref-autolock">Verrouillage auto (min)</label>
+                  <input id="pref-autolock" class="input" type="number" min="1" max="60" value="5">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pref-clipboard">Effacement presse-papiers (s)</label>
+                  <input id="pref-clipboard" class="input" type="number" min="0" max="120" value="30">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-sm">Enregistrer les préférences</button>
+            </form>
+
+            <div class="actions-row-sep-lg">
+              <button id="btn-export-vault" type="button" class="btn btn-primary btn-sm">
+                Exporter sauvegarde chiffrée
+              </button>
+              <button id="btn-import-vault" type="button" class="btn btn-secondary btn-sm">
+                Importer .aegis.json
+              </button>
+              <button id="btn-destroy-vault" type="button" class="btn btn-danger btn-sm">
+                Purger le coffre local
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Rotation du mot de passe maître</h2>
+                <p class="card-subtitle">Génère un nouveau sel 128 bits, dérive une nouvelle clé AES-256 et rechiffre le coffre.</p>
+              </div>
+            </div>
+
+            <div id="rot-error" class="alert alert-error hidden" role="alert"></div>
+
+            <form id="form-rotate-master" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="rot-current">Mot de passe maître actuel</label>
+                <input id="rot-current" class="input input-mono" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="rot-new">Nouveau mot de passe</label>
+                  <input id="rot-new" class="input input-mono" type="password" autocomplete="new-password" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rot-confirm">Confirmation</label>
+                  <input id="rot-confirm" class="input input-mono" type="password" autocomplete="new-password" required>
+                </div>
+              </div>
+              <button id="btn-rotate-master" type="submit" class="btn btn-primary btn-sm">
+                Rechiffrer avec le nouveau mot de passe
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Migration Chrome / Bitwarden / 1Password & Boîte à outils DevOps .env -->
+        <div class="two-col-grid mb-20">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Migration 1-clic &amp; Outils DevOps (.env)</h2>
+                <p class="card-subtitle">Importez localement depuis Chrome, Edge, Firefox, 1Password (CSV), Bitwarden (JSON) ou un fichier <code>.env</code>.</p>
+              </div>
+              <span class="badge badge-ok">DevOps</span>
+            </div>
+
+            <div class="actions-row-sm mb-14">
+              <button id="btn-import-migrate" type="button" class="btn btn-primary btn-sm">
+                Importer CSV / Bitwarden / .env
+              </button>
+              <button id="btn-export-dotenv" type="button" class="btn btn-secondary btn-sm">
+                Exporter mes clés API en .env
+              </button>
+            </div>
+
+            <form id="form-dotenv-paste" novalidate>
+              <div class="form-group mb-8">
+                <label class="form-label" for="dotenv-paste">Import rapide de variables <code>.env</code> (coller ici)</label>
+                <textarea id="dotenv-paste" class="textarea input-mono" placeholder="DB_PASSWORD=...\nSTRIPE_SECRET_KEY=..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-sm">Importer ce bloc .env dans le coffre</button>
+            </form>
+          </div>
+
+          <!-- 2FA TOTP du compte serveur (NIS2 MFA) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Protection 2FA du compte serveur (NIS2 MFA)</h2>
+                <p class="card-subtitle">Double authentification RFC 6238 (TOTP) + 8 codes de secours à usage unique.</p>
+              </div>
+              <span id="mfa-status-badge" class="badge">Hors-ligne</span>
+            </div>
+
+            <div id="mfa-error" class="alert alert-error hidden" role="alert"></div>
+            <p id="mfa-info-text" class="form-hint mb-12">Connectez-vous au serveur MySQL ci-dessous pour activer le 2FA sur votre compte.</p>
+
+            <div id="mfa-actions-off" class="hidden">
+              <button id="btn-mfa-setup" type="button" class="btn btn-primary btn-sm">Activer le 2FA TOTP (RFC 6238)</button>
+            </div>
+
+            <div id="mfa-setup-box" class="hidden">
+              <p class="form-hint mb-8">Ajoutez cette clé secrète dans votre application 2FA (ou Aegis Authenticator) puis saisissez le code à 6 chiffres :</p>
+              <div class="cipher-output mb-10">
+                <div><strong>Clé Base32 :</strong> <span id="mfa-secret-display">—</span></div>
+                <div class="mt-6"><strong>URI otpauth :</strong> <span id="mfa-uri-display">—</span></div>
+              </div>
+              <form id="form-mfa-confirm" class="input-group" novalidate>
+                <label for="mfa-verify-code" class="sr-only">Code 2FA à 6 chiffres</label>
+                <input id="mfa-verify-code" class="input input-mono" type="text" inputmode="numeric" maxlength="6" placeholder="Code 6 chiffres">
+                <button type="submit" class="btn btn-primary btn-sm">Valider le 2FA</button>
+              </form>
+            </div>
+
+            <div id="mfa-recovery-box" class="hidden">
+              <div class="alert alert-success mb-8">2FA activé ! Conservez ces 8 codes de secours uniques en lieu sûr :</div>
+              <div id="mfa-recovery-grid" class="recovery-codes-grid"></div>
+            </div>
+
+            <div id="mfa-actions-on" class="hidden">
+              <form id="form-mfa-disable" class="input-group" novalidate>
+                <label for="mfa-disable-code" class="sr-only">Code TOTP pour désactiver le 2FA</label>
+                <input id="mfa-disable-code" class="input input-mono" type="text" inputmode="numeric" maxlength="6" placeholder="Code 6 chiffres actuel">
+                <button type="submit" class="btn btn-danger btn-sm">Désactiver 2FA</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Synchronisation Serveur Zero-Knowledge (MySQL) -->
+        <div class="card card-accent mb-20">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Synchronisation serveur Zero-Knowledge (MySQL)</h2>
+              <p class="card-subtitle">
+                Votre clé d’authentification serveur est dérivée séparément côté client ; le serveur ne reçoit jamais le mot de passe maître ni vos secrets en clair.
+              </p>
+            </div>
+            <span id="sync-status-badge" class="badge">Mode local</span>
+          </div>
+
+          <div id="sync-error" class="alert alert-error hidden" role="alert"></div>
+
+          <!-- État non connecté au serveur -->
+          <div id="sync-logged-out" class="two-col-grid">
+            <form id="form-sync-register" novalidate>
+              <h3 class="section-sub-heading">Créer un compte de synchronisation</h3>
+              <div class="form-group">
+                <label class="form-label" for="sync-reg-name">Nom affiché</label>
+                <input id="sync-reg-name" class="input" type="text" placeholder="Ex. Mathieu · Artémis">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sync-reg-email">Adresse e-mail *</label>
+                <input id="sync-reg-email" class="input" type="email" autocomplete="email" placeholder="vous@artemis-sec.local" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sync-reg-password">Mot de passe maître actuel *</label>
+                <input id="sync-reg-password" class="input input-mono" type="password" autocomplete="current-password" placeholder="Confirmez le mot de passe du coffre" required>
+              </div>
+              <button id="btn-sync-register" type="submit" class="btn btn-primary btn-sm">
+                Créer le compte &amp; synchroniser
+              </button>
+            </form>
+
+            <form id="form-sync-login" novalidate>
+              <h3 class="section-sub-heading">Connexion à un compte existant</h3>
+              <div class="form-group">
+                <label class="form-label" for="sync-login-email">Adresse e-mail *</label>
+                <input id="sync-login-email" class="input" type="email" autocomplete="username" placeholder="vous@artemis-sec.local" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sync-login-password">Mot de passe maître *</label>
+                <input id="sync-login-password" class="input input-mono" type="password" autocomplete="current-password" placeholder="Mot de passe maître" required>
+              </div>
+              <button id="btn-sync-login" type="submit" class="btn btn-secondary btn-sm">
+                Se connecter au serveur
+              </button>
+            </form>
+          </div>
+
+          <!-- État connecté au serveur -->
+          <div id="sync-logged-in" class="hidden">
+            <div class="two-col-grid">
+              <div>
+                <table class="kv-table mb-14">
+                  <tbody>
+                    <tr><th>Compte connecté</th><td id="sync-user-email">—</td></tr>
+                    <tr><th>Révision serveur</th><td id="sync-server-rev">—</td></tr>
+                    <tr><th>Dernière sync</th><td id="sync-last-at">—</td></tr>
+                  </tbody>
+                </table>
+                <div class="actions-row-sm">
+                  <button id="btn-sync-push" type="button" class="btn btn-primary btn-sm">Envoyer vers le serveur</button>
+                  <button id="btn-sync-pull" type="button" class="btn btn-secondary btn-sm">Récupérer du serveur</button>
+                  <button id="btn-sync-logout" type="button" class="btn btn-danger btn-sm">Déconnecter</button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="section-sub-heading-sm">Journal d’audit serveur (<code>audit_logs</code>)</h3>
+                <ul id="sync-audit-list" class="audit-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Diagnostic serveur WAMP (<code>public/api/health.php</code>)</h2>
+              <p class="card-subtitle">Contrôle non intrusif de l’environnement PHP et des extensions cryptographiques.</p>
+            </div>
+            <button id="btn-refresh-health" type="button" class="btn btn-secondary btn-sm">
+              Actualiser
+            </button>
+          </div>
+          <table class="kv-table">
+            <tbody id="health-table-body">
+              <tr><th>État</th><td>Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale native <dialog> d'ajout / édition de secret (focus trap & Escape natifs) -->
+  <dialog id="modal-entry" class="aegis-dialog" aria-labelledby="modal-entry-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-entry-title" class="modal-title">Nouveau secret</h2>
+        <button id="btn-close-modal" type="button" class="btn btn-secondary btn-sm">Fermer</button>
+      </div>
+
+      <div id="entry-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="form-entry" novalidate>
+        <input id="entry-id" type="hidden">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="entry-title">Titre *</label>
+            <input id="entry-title" class="input" type="text" placeholder="Ex. GitLab Artémis, Bastion SSH" maxlength="120" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entry-category">Catégorie</label>
+            <select id="entry-category" class="select">
+              <option value="identifiant">Identifiant web</option>
+              <option value="cle_api">Clé API / Jeton</option>
+              <option value="acces_infra">Accès infrastructure</option>
+              <option value="certificat">Certificat / Clé</option>
+              <option value="note_securisee">Note sécurisée</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="entry-username">Identifiant / Compte</label>
+            <input id="entry-username" class="input input-mono" type="text" placeholder="admin@artemis-sec.local">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entry-url">URL / Hôte</label>
+            <input id="entry-url" class="input" type="text" placeholder="https://console.artemis-sec.local">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-secret">Secret / Mot de passe / Jeton</label>
+          <div class="input-group">
+            <input id="entry-secret" class="input input-mono" type="password" autocomplete="off" placeholder="Saisissez ou générez un secret">
+            <button id="btn-toggle-entry-secret" type="button" class="btn btn-secondary btn-sm">Afficher</button>
+            <button id="btn-generate-entry-secret" type="button" class="btn btn-secondary btn-sm">Générer</button>
+          </div>
+          <span id="entry-secret-strength" class="form-hint"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-totp">Clé 2FA TOTP facultative (Base32 ou URI <code>otpauth://</code>)</label>
+          <input id="entry-totp" class="input input-mono" type="text" autocomplete="off" placeholder="Ex. JBSWY3DPEHPK3PXP ou otpauth://totp/...">
+          <span class="form-hint">Génère un code 2FA à 6 chiffres en direct (RFC 6238) chiffré avec votre entrée.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-tags">Étiquettes (séparées par des virgules)</label>
+          <input id="entry-tags" class="input" type="text" placeholder="prod, ssh, critique">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-notes">Notes protégées</label>
+          <textarea id="entry-notes" class="textarea" placeholder="Informations complémentaires chiffrées avec le reste de l'entrée…"></textarea>
+        </div>
+
+        <label class="checkbox-card">
+          <input id="entry-favorite" type="checkbox"> Épingler en favori
+        </label>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-modal" type="button" class="btn btn-secondary">Annuler</button>
+          <button id="btn-save-entry" type="submit" class="btn btn-primary">Enregistrer et chiffrer</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <label for="input-import-file" class="sr-only">Importer une sauvegarde chiffrée Aegis (.aegis.json)</label>
+  <input id="input-import-file" type="file" accept=".json,.aegis.json,application/json" class="hidden">
+  <label for="input-migrate-file" class="sr-only">Importer un fichier CSV, Bitwarden JSON ou .env</label>
+  <input id="input-migrate-file" type="file" accept=".csv,.json,.env,.txt" class="hidden">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <footer class="aegis-footer">
+    <div class="footer-inner">
+      <span><strong>Aegis</strong> · Branche sécurité défensive &amp; secrets de <strong>Artémis Security</strong></span>
+      <div class="footer-links">
+        <a href="./index.html">Accueil</a>
+        <a href="./share.html">Aegis Drop</a>
+        <a href="./pentest.html">Pentest</a>
+        <a href="./about.html">Qui sommes-nous ?</a>
+        <a href="./pricing.html">Tarifs &amp; Offres</a>
+        <a href="./privacy.html">Confidentialité &amp; Mentions légales</a>
+        <a href="./api/health.php" target="_blank" rel="noopener">API Santé (JSON)</a>
+        <a href="../tests/crypto-check.html" target="_blank" rel="noopener">Tests crypto</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/crypto.js"></script>
+  <script src="./assets/js/totp.js"></script>
+  <script src="./assets/js/importers.js"></script>
+  <script src="./assets/js/vault.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

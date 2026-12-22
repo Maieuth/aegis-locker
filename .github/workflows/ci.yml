@@ -1,0 +1,79 @@
+name: Aegis Locker CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-lint:
+    name: PHP Lint, RFC 6238 TOTP, CSP & MV3 Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: openssl, pdo, pdo_mysql, mbstring, zip, sodium
+
+      - name: PHP syntax lint (all PHP files)
+        run: |
+          find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Verify PHP RFC 6238 TOTP official test vector
+        run: |
+          php -r '
+            $_SERVER["SCRIPT_FILENAME"] = "ci_totp_test.php";
+            require "public/api/totp_account.php";
+            $b32 = aegis_base32_encode("12345678901234567890");
+            $c6 = aegis_totp_code($b32, 59, 30, 6);
+            $c8 = aegis_totp_code($b32, 59, 30, 8);
+            if ($c6 !== "287082" || $c8 !== "94287082") {
+              fwrite(STDERR, "RFC 6238 mismatch: $c6 / $c8\n");
+              exit(1);
+            }
+            echo "RFC 6238 TOTP OK ($c8 / $c6)\n";
+          '
+
+      - name: Run Aegis CLI security self-check
+        run: php scripts/aegis-cli.php check-security
+
+      - name: Validate strict CSP (zero inline style) & MV3 manifest limits
+        run: |
+          php -r '
+            $pages = [
+              "public/index.html", "public/vault.html", "public/share.html",
+              "public/pentest.html", "public/about.html", "public/pricing.html",
+              "public/privacy.html", "extension/popup.html"
+            ];
+            foreach ($pages as $p) {
+              $html = file_get_contents($p);
+              if (preg_match("/\sstyle=\"/", $html)) {
+                fwrite(STDERR, "Inline style found in $p\n");
+                exit(1);
+              }
+            }
+            $manifest = json_decode(file_get_contents("extension/manifest.json"), true, 512, JSON_THROW_ON_ERROR);
+            if (($manifest["manifest_version"] ?? 0) !== 3) {
+              fwrite(STDERR, "Extension is not Manifest V3\n");
+              exit(1);
+            }
+            if (mb_strlen($manifest["description"] ?? "") > 132) {
+              fwrite(STDERR, "Manifest description exceeds 132 chars\n");
+              exit(1);
+            }
+            $bg = file_get_contents("extension/background.js");
+            if (preg_match("/\.then\s*\(/", $bg)) {
+              fwrite(STDERR, "Promise .then() found in extension/background.js\n");
+              exit(1);
+            }
+            echo "CSP & MV3 checks passed.\n";
+          '
